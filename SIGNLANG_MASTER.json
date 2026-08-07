@@ -141,7 +141,8 @@
         "Sentence accumulation + speech output",
         "Deploy to Netlify"
       ],
-      "done": true
+      "done": true,
+      "notes": "Shipped with a PRE-TRAINED alphabet model (24 static letters, J/Z excluded as motion signs) built from 3 video sources: Jack Hartmann alphabet song, Learn How to Sign 13-min tutorial, and WLASL letter clips (21 letters). ~2,300 train samples across 3 signers, 94.4% holdout KNN accuracy. The web Recognize tab auto-loads web/public/model/alphabet.json at startup (KNN k=5); manual training now layers on top and persists to localStorage."
     },
     {
       "phase": 2,
@@ -236,5 +237,19 @@
   ],
   "status": "PHASE 1 COMPLETE \u2014 ASL alphabet Sign->Text MVP on web: camera + MediaPipe HandLandmarker + in-app KNN training + live top-3 recognition + sentence buffer + speech. Next: Phase 2 (Text->Sign teaching).",
   "github": "https://github.com/Kalabduke/SignLang",
-  "live_url": "https://signlang1.netlify.app (user-connected Netlify site)"
+  "live_url": "https://signlang1.netlify.app (user-connected Netlify site)",
+  "data_pipeline": {
+    "status": "operational",
+    "tools_dir": "tools/",
+    "extractor": "tools/src/extract.ts \u2014 headless-Chromium batch extractor (ffmpeg frames + MediaPipe HandLandmarker via harness.html). Node-native MediaPipe was abandoned: software-GL inference ~15s/frame; in-browser CPU (WASM SIMD) is ~0.4s/frame and matches production inference.",
+    "trainer": "tools/src/train.ts \u2014 merges tools/data/samples-*.json, stratified holdout accuracy, writes web/public/model/alphabet.json (KnnClassifier.load() format).",
+    "kaggle_converter": "tools/src/kaggle-subset.ts \u2014 Route A: converts Kaggle asl-fingerspelling parquet landmarks (letter-only subset) into samples. REQUIRES ~/.kaggle/kaggle.json (free Kaggle account -> Settings -> API -> Create New Token). Not yet run.",
+    "sources": {
+      "jack_hartmann_youtube": "WP1blVh1ZQM (See It, Say It, Sign It) \u2014 alphabet segmentation",
+      "learn_how_to_sign_youtube": "DBQINq0SsAw (13-min ASL alphabet tutorial) \u2014 alphabet segmentation",
+      "wlasl": "dxli94/WLASL start_kit/WLASL_v0.3.json \u2014 21 single-letter glosses (a,b,d,e,f,g,h,i,j,k,m,n,o,p,q,r,s,t,u,v,w), direct MP4 links"
+    },
+    "accuracy": "94.4% overall holdout (543/575), k=5; weakest: S 76%, U 79%, X 82%",
+    "next_data_boost": "Run kaggle-subset.ts (letter-only parquet, hundreds of signers) -> retrain; expect >98%. J/Z need dynamic (sequence) models in Phase 3."
+  }
 }

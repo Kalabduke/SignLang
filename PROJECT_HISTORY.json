@@ -1,0 +1,11 @@
+{
+  "projects": {},
+  "latest_changes": [
+    {
+      "ts": "2026-08-07T12:27:05",
+      "project": "SignLang",
+      "change": "Pre-trained alphabet model from 3 video sources (Jack Hartmann, Learn How to Sign, WLASL 21 letter clips) \u2014 ~2,300 samples, 94.4% holdout KNN accuracy, 24 static letters (J/Z excluded as motion signs). tools/ pipeline: headless-Chromium batch extractor (Node GL was ~15s/frame, in-browser CPU ~0.4s/frame), KNN trainer with per-letter report, Kaggle converter awaiting kaggle.json. Web Recognize tab auto-loads model/alphabet.json at startup; manual training layers on top."
+    }
+  ],
+  "conventions": {}
+}

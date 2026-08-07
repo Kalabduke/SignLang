@@ -8,6 +8,7 @@ type Mode = 'recognize' | 'teach'
 type Tab = 'train' | 'recognize'
 
 const STORAGE_KEY = 'signlang-samples-v1'
+const MODEL_URL = `${import.meta.env.BASE_URL ?? '/'}model/alphabet.json`
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
 const VOTE_WINDOW = 5
 const VOTE_REQUIRED = 4
@@ -34,11 +35,14 @@ function App() {
   const [sentence, setSentence] = useState('')
   const [predictions, setPredictions] = useState<{ label: string; confidence: number }[]>([])
   const [samplesTotal, setSamplesTotal] = useState(0)
+  const [modelInfo, setModelInfo] = useState<{ letters: number; samples: number } | null>(null)
 
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const trackerRef = useRef<HandTracker | null>(null)
   const knnRef = useRef(new KnnClassifier())
+  const baseSamplesRef = useRef<Sample[]>([]) // shipped pre-trained model
+  const userSamplesRef = useRef<Sample[]>([])  // manual training, persisted to localStorage
   const streamRef = useRef<MediaStream | null>(null)
   const latestHandRef = useRef<Landmark[] | null>(null)
   const voteBufferRef = useRef<string[]>([])
@@ -48,7 +52,7 @@ function App() {
   // ---------- persistence ----------
   const persist = useCallback(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(knnRef.current.serialize()))
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(userSamplesRef.current))
     } catch {
       /* quota — ignore */
     }
@@ -60,6 +64,12 @@ function App() {
     setCounts(c)
     setSamplesTotal(knnRef.current.samples.length)
   }, [])
+
+  // Combine shipped model + manual samples into the live classifier.
+  const rebuild = useCallback(() => {
+    knnRef.current.load([...baseSamplesRef.current, ...userSamplesRef.current])
+    rebuildCounts()
+  }, [rebuildCounts])
 
   // ---------- camera ----------
   const stopCamera = useCallback(() => {
@@ -160,29 +170,29 @@ function App() {
     [],
   )
 
-  // ---------- training ----------
+  // ---------- training (manual samples layer on top of the shipped model) ----------
   const recordSample = useCallback(() => {
     const features = normalizeLandmarks(latestHandRef.current ?? [])
     if (features.length === 0) return
-    knnRef.current.add(selectedLetter, features)
+    userSamplesRef.current.push({ label: selectedLetter, features })
     persist()
-    rebuildCounts()
-  }, [selectedLetter, persist, rebuildCounts])
+    rebuild()
+  }, [selectedLetter, persist, rebuild])
 
   const clearLetter = useCallback(() => {
-    knnRef.current.samples = knnRef.current.samples.filter((s) => s.label !== selectedLetter)
+    userSamplesRef.current = userSamplesRef.current.filter((s) => s.label !== selectedLetter)
     persist()
-    rebuildCounts()
-  }, [selectedLetter, persist, rebuildCounts])
+    rebuild()
+  }, [selectedLetter, persist, rebuild])
 
   const clearAll = useCallback(() => {
-    knnRef.current.clear()
+    userSamplesRef.current = []
     persist()
-    rebuildCounts()
-  }, [persist, rebuildCounts])
+    rebuild()
+  }, [persist, rebuild])
 
   const exportSamples = useCallback(() => {
-    const blob = new Blob([JSON.stringify(knnRef.current.serialize(), null, 2)], {
+    const blob = new Blob([JSON.stringify(userSamplesRef.current, null, 2)], {
       type: 'application/json',
     })
     const url = URL.createObjectURL(blob)
@@ -200,16 +210,16 @@ function App() {
         try {
           const data = JSON.parse(String(reader.result)) as Sample[]
           if (!Array.isArray(data)) throw new Error('bad format')
-          knnRef.current.load(data.filter((s) => s.label && Array.isArray(s.features)))
+          userSamplesRef.current = data.filter((s) => s.label && Array.isArray(s.features))
           persist()
-          rebuildCounts()
+          rebuild()
         } catch {
           setCameraError('Could not read that file — expected a SignLang samples JSON.')
         }
       }
       reader.readAsText(file)
     },
-    [persist, rebuildCounts],
+    [persist, rebuild],
   )
 
   // ---------- sentence ----------
@@ -217,23 +227,47 @@ function App() {
   const clearSentence = useCallback(() => setSentence(''), [])
   const speakSentence = useCallback(() => speak(sentence), [sentence])
 
-  // ---------- boot: load saved samples, cleanup ----------
+  // ---------- boot: load shipped model + manual samples, cleanup ----------
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY)
-      if (raw) {
-        const data = JSON.parse(raw) as Sample[]
-        if (Array.isArray(data)) knnRef.current.load(data)
+    let cancelled = false
+    void (async () => {
+      // 1) Pre-trained model shipped with the build (if present)
+      try {
+        const res = await fetch(MODEL_URL)
+        if (res.ok) {
+          const model = (await res.json()) as { samples?: Sample[] }
+          const samples = (model.samples ?? []).filter((s) => s.label && Array.isArray(s.features))
+          if (samples.length > 0) {
+            baseSamplesRef.current = samples
+            setModelInfo({
+              letters: new Set(samples.map((s) => s.label)).size,
+              samples: samples.length,
+            })
+          }
+        }
+      } catch {
+        /* no model on this host — manual training only */
       }
-    } catch {
-      /* ignore corrupt storage */
-    }
-    rebuildCounts()
+      // 2) User's own manual samples
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY)
+        if (raw) {
+          const data = JSON.parse(raw) as Sample[]
+          if (Array.isArray(data)) {
+            userSamplesRef.current = data.filter((s) => s.label && Array.isArray(s.features))
+          }
+        }
+      } catch {
+        /* ignore corrupt storage */
+      }
+      if (!cancelled) rebuild()
+    })()
     return () => {
+      cancelled = true
       stopCamera()
       stopSpeaking()
     }
-  }, [rebuildCounts, stopCamera])
+  }, [rebuild, stopCamera])
 
   return (
     <div className="min-h-screen bg-bg text-ink flex flex-col">
@@ -402,8 +436,18 @@ function App() {
                     <h3 className="font-display font-extrabold uppercase tracking-[0.12em] text-sm">
                       Train the alphabet
                     </h3>
+                    {modelInfo ? (
+                      <p className="text-[11px] text-accent mt-1">
+                        Pre-trained model loaded — {modelInfo.letters} letters · {modelInfo.samples} samples
+                        from video datasets. Add your own on top.
+                      </p>
+                    ) : (
+                      <p className="text-muted text-[12px] mt-0.5">
+                        No pre-trained model — record letters manually to build one.
+                      </p>
+                    )}
                     <p className="text-muted text-[12px] mt-0.5">
-                      Pick a letter, hold the sign, record 5–10 samples. {samplesTotal} samples saved.
+                      {samplesTotal} samples active.
                     </p>
                   </div>
                   <div className="flex gap-2 flex-wrap">
@@ -508,7 +552,10 @@ function App() {
                     Live recognition
                   </h3>
                   <p className="text-muted text-[12px] mt-0.5">
-                    Hold a sign still for a moment. {samplesTotal === 0 && 'Train letters first!'}
+                    Hold a sign still for a moment.{' '}
+                    {modelInfo
+                      ? `Recognizing ${modelInfo.letters} pre-trained letters.`
+                      : samplesTotal === 0 && 'Train letters first!'}
                   </p>
                 </div>
 
@@ -520,6 +567,11 @@ function App() {
                         {samplesTotal === 0
                           ? 'No trained letters — go to the Train tab and record samples.'
                           : 'Show a trained sign to the camera…'}
+                      </p>
+                    )}
+                    {modelInfo && (
+                      <p className="text-[10px] font-display font-bold uppercase tracking-[0.2em] text-faint border-t border-white/10 pt-3 mt-3">
+                        Model · {modelInfo.letters} letters · {modelInfo.samples} samples · KNN k=5
                       </p>
                     )}
                     {predictions.map((p) => (

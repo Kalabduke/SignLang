@@ -1,7 +1,8 @@
 # SignLang — Documentation
 
-**Status:** Phase 1 complete — ASL alphabet Sign → Text recognition is live on the web app (camera + MediaPipe + in-app KNN training + speech).
+**Status:** Phase 1 complete — ASL alphabet Sign → Text recognition is live on the web app with a **pre-trained 24-letter model** (94.4% holdout accuracy) that auto-loads — no manual training needed to start.
 **Stack:** React + TypeScript (web) · Flutter (mobile) · MediaPipe HandLandmarker · on-device ML, 100% free.
+**Data pipeline:** `tools/` — batch landmark extraction (headless Chromium) + KNN trainer + Kaggle converter.
 
 ---
 
@@ -32,8 +33,10 @@ It ships as a **React web app (PWA)** and a **Flutter mobile app** (Android/iOS)
 - **Learn/quiz mode** — the app signs, you guess; or it shows a word and you sign it
 
 ### Training
-- **Teach the app your signs** — record a few samples of any sign in-browser; the app learns it instantly (KNN)
+- **Pre-trained alphabet out of the box** — the web app auto-loads `model/alphabet.json` (24 letters, ~2,300 samples, KNN k=5) built from 3 video sources: Jack Hartmann's alphabet song, a 13-minute Learn How to Sign tutorial, and WLASL letter clips (3 signers total)
+- **Teach the app your signs** — record a few samples of any sign in-browser; manual samples layer on top of the shipped model and persist to localStorage
 - **Export/import** your trained samples as JSON — share custom signs with friends
+- **Retrain with more data** — `tools/` pipeline re-generates the model from videos or the Kaggle ASL Fingerspelling landmark dataset (letter subset, hundreds of signers; needs a free Kaggle API key)
 
 ---
 
@@ -44,6 +47,8 @@ It ships as a **React web app (PWA)** and a **Flutter mobile app** (Android/iOS)
 **Teaching path:** you type text; the app tokenizes it into words, looks each word up in the shared sign dictionary (`signs.json`), and plays the matching sign. Missing words are finger-spelled letter by letter.
 
 **Why it's free:** all inference runs on your device. No ML server, no API keys, no usage limits, no cold starts — just a static site and a mobile app.
+
+**How the model was trained:** the `tools/` pipeline dumps video frames with ffmpeg, runs the same MediaPipe HandLandmarker the app uses inside headless Chromium (CPU/WASM-SIMD — Node's native GL path is ~40× slower and was abandoned), normalizes each hand to the shared 63-float contract, merges per-letter samples across sources, and trains a KNN classifier with a stratified holdout accuracy report. Run it anytime with `cd tools && tsx src/train.ts` after adding data.
 
 ---
 
@@ -114,6 +119,8 @@ flutter run        # on a connected device/emulator
 ---
 
 ## 9. Roadmap
+
+> **Phase 1 delivered with pre-trained model** (2026-08-07): 24 static letters (A–Y, minus motion signs J/Z), 94.4% holdout accuracy. Next accuracy boost: run `kaggle-subset.ts` (letter-only parquet from Kaggle's ASL Fingerspelling dataset) and retrain. J/Z need the dynamic-sign engine in Phase 3.
 
 1. **Phase 0 — Foundation:** GitHub repo, Netlify site, React + Flutter scaffolds, shared contracts
 2. **Phase 1 — ASL alphabet MVP (web):** live letter/number recognition + sentence + speech

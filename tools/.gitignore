@@ -1,0 +1,4 @@
+# Regenerable training assets — videos are large and re-downloadable via the pipeline
+data/videos/*.mp4
+data/_kaggle_tmp/
+report.txt

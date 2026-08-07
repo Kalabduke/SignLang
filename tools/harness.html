@@ -1,0 +1,82 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>SignLang batch extractor harness</title>
+</head>
+<body>
+  <p>Batch landmark extraction harness — driven by tools/src/extract.ts via CDP.</p>
+  <script type="module">
+    import { FilesetResolver, HandLandmarker } from '/vendor/vision_bundle.mjs'
+
+    // Same 63-float contract as web/src/vision/normalize.ts
+    const WRIST = 0
+    function normalize(landmarks) {
+      if (!landmarks || landmarks.length < 21) return []
+      const wrist = landmarks[WRIST]
+      let maxDist = 0
+      for (const lm of landmarks) {
+        const d = Math.hypot(lm.x - wrist.x, lm.y - wrist.y, (lm.z ?? 0) - (wrist.z ?? 0))
+        if (d > maxDist) maxDist = d
+      }
+      const scale = maxDist > 1e-6 ? maxDist : 1
+      const out = []
+      for (const lm of landmarks) {
+        out.push(
+          (lm.x - wrist.x) / scale,
+          (lm.y - wrist.y) / scale,
+          ((lm.z ?? 0) - (wrist.z ?? 0)) / scale,
+        )
+      }
+      return out
+    }
+
+    const MAX_PER_LABEL = 500
+    let lm = null
+
+    // items: [{ file: 'frame_0001.png', label: 'A' }, ...]
+    window.__extract = async (items, minScore) => {
+      if (!lm) {
+        const fileset = await FilesetResolver.forVisionTasks('/wasm')
+        lm = await HandLandmarker.createFromOptions(fileset, {
+          // CPU = WASM SIMD in Chrome; GPU needs SwiftShader in headless and its
+          // ReadPixels readback makes every frame ~1s+. CPU is far faster here.
+          baseOptions: { modelAssetPath: '/models/hand_landmarker.task', delegate: 'CPU' },
+          runningMode: 'IMAGE',
+          numHands: 1,
+        })
+      }
+      const byLabel = {}
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i]
+        const blob = await fetch('/frames/' + item.file).then((r) => r.blob())
+        const bmp = await createImageBitmap(blob)
+        const res = lm.detect(bmp)
+        bmp.close?.()
+        if (i < 3) {
+          console.log(`[harness] debug#${i}: hands=${res.landmarks?.length ?? 0} handedness=${JSON.stringify(res.handedness)?.slice(0, 120)}`)
+        }
+        const hands = res.landmarks ?? []
+        if (hands.length > 0) {
+          const scores = res.handedness ?? []
+          let best = null
+          for (let h = 0; h < hands.length; h++) {
+            const s = scores[h]?.[0]?.score ?? 0
+            if (!best || s > best.score) best = { lms: hands[h], score: s }
+          }
+          if (best && best.score >= minScore) {
+            const feats = normalize(best.lms.map((p) => ({ x: p.x, y: p.y, z: p.z ?? 0 })))
+            if (feats.length === 63) {
+              const arr = byLabel[item.label] ?? (byLabel[item.label] = [])
+              if (arr.length < MAX_PER_LABEL) arr.push(feats)
+            }
+          }
+        }
+        if ((i + 1) % 200 === 0) console.log(`[harness] ${i + 1}/${items.length} frames`)
+      }
+      console.log(`[harness] done — ${Object.keys(byLabel).length} labels`)
+      return byLabel
+    }
+  </script>
+</body>
+</html>
