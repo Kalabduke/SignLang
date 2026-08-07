@@ -142,7 +142,7 @@
         "Deploy to Netlify"
       ],
       "done": true,
-      "notes": "Shipped with a PRE-TRAINED alphabet model (24 static letters, J/Z excluded as motion signs) built from 3 video sources: Jack Hartmann alphabet song, Learn How to Sign 13-min tutorial, and WLASL letter clips (21 letters). ~2,300 train samples across 3 signers, 94.4% holdout KNN accuracy. The web Recognize tab auto-loads web/public/model/alphabet.json at startup (KNN k=5); manual training now layers on top and persists to localStorage."
+      "notes": "FULL A\u2013Z. 24 static letters (A\u2013Y minus J) via pre-trained KNN model (~2,300 samples, 94.4% holdout) + J/Z as MOTION letters via fingertip-trajectory templates extracted from the same signer videos (web/public/model/jz-templates.json; 5 J + 4 Z normalized 32-point paths). App feeds index-tip-minus-wrist into TrajectoryMatcher; while tracing, static KNN commits are suppressed; on trace end the path is resampled/normalized and matched against templates with a margin rule. WORD BUILDING: 780 common English words in web/public/words/common.json; as letters spell a word, suggestion chips appear to complete it (tap = finish word + space); Space button added. All recognition runs on-device."
     },
     {
       "phase": 2,
@@ -250,6 +250,7 @@
       "wlasl": "dxli94/WLASL start_kit/WLASL_v0.3.json \u2014 21 single-letter glosses (a,b,d,e,f,g,h,i,j,k,m,n,o,p,q,r,s,t,u,v,w), direct MP4 links"
     },
     "accuracy": "94.4% overall holdout (543/575), k=5; weakest: S 76%, U 79%, X 82%",
-    "next_data_boost": "Run kaggle-subset.ts (letter-only parquet, hundreds of signers) -> retrain; expect >98%. J/Z need dynamic (sequence) models in Phase 3."
+    "next_data_boost": "Run kaggle-subset.ts (letter-only parquet, hundreds of signers) -> retrain; expect >98%. J/Z need dynamic (sequence) models in Phase 3.",
+    "jz_templates": "tools/src/extract-jz.ts \u2014 builds J/Z trajectory templates from alphabet videos: fingertip path per frame (harness __extractPath), motion bursts, top-4 longest per letter, resample 32 + normalize; verified inter-letter separation 0.442."
   }
 }

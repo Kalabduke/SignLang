@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { HandTracker } from './vision/handTracker'
 import { normalizeLandmarks, type Landmark } from './vision/normalize'
 import { KnnClassifier, type Sample } from './ml/knn'
+import { TrajectoryMatcher, type TemplateSet } from './vision/trajectory'
 import { speak, stopSpeaking } from './speech/speech'
 
 type Mode = 'recognize' | 'teach'
@@ -9,6 +10,8 @@ type Tab = 'train' | 'recognize'
 
 const STORAGE_KEY = 'signlang-samples-v1'
 const MODEL_URL = `${import.meta.env.BASE_URL ?? '/'}model/alphabet.json`
+const JZ_URL = `${import.meta.env.BASE_URL ?? '/'}model/jz-templates.json`
+const WORDS_URL = `${import.meta.env.BASE_URL ?? '/'}words/common.json`
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
 const VOTE_WINDOW = 5
 const VOTE_REQUIRED = 4
@@ -36,11 +39,16 @@ function App() {
   const [predictions, setPredictions] = useState<{ label: string; confidence: number }[]>([])
   const [samplesTotal, setSamplesTotal] = useState(0)
   const [modelInfo, setModelInfo] = useState<{ letters: number; samples: number } | null>(null)
+  const [jzReady, setJzReady] = useState(false)
+  const [tracing, setTracing] = useState(false)
+  const [wordSuggestions, setWordSuggestions] = useState<string[]>([])
 
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const trackerRef = useRef<HandTracker | null>(null)
   const knnRef = useRef(new KnnClassifier())
+  const trajectoryRef = useRef(new TrajectoryMatcher())
+  const wordsRef = useRef<string[]>([])
   const baseSamplesRef = useRef<Sample[]>([]) // shipped pre-trained model
   const userSamplesRef = useRef<Sample[]>([])  // manual training, persisted to localStorage
   const streamRef = useRef<MediaStream | null>(null)
@@ -131,11 +139,30 @@ function App() {
 
       if (!first) {
         latestHandRef.current = null
+        trajectoryRef.current.reset()
+        setTracing(false)
         return
       }
       const features = normalizeLandmarks(first.landmarks)
       latestHandRef.current = first.landmarks
       if (features.length === 0) return
+
+      // J/Z are MOTION letters — feed the fingertip path to the trajectory matcher.
+      const wrist = first.landmarks[0]
+      const tip = first.landmarks[8]
+      const motionLetter = trajectoryRef.current.hasTemplates
+        ? trajectoryRef.current.update(tip.x - wrist.x, tip.y - wrist.y)
+        : null
+      setTracing(trajectoryRef.current.isTracing)
+      if (motionLetter) {
+        lastCommitRef.current = { label: motionLetter, time: performance.now() }
+        voteBufferRef.current = []
+        setSentence((s) => s + motionLetter)
+      }
+
+      // While tracing a motion letter, suppress static KNN commits (mid-trace
+      // poses look like other letters).
+      if (trajectoryRef.current.isTracing) return
 
       const knn = knnRef.current
       if (knn.size === 0) return
@@ -222,10 +249,37 @@ function App() {
     [persist, rebuild],
   )
 
-  // ---------- sentence ----------
+  // ---------- sentence & word suggestions ----------
   const backspace = useCallback(() => setSentence((s) => s.slice(0, -1)), [])
   const clearSentence = useCallback(() => setSentence(''), [])
   const speakSentence = useCallback(() => speak(sentence), [sentence])
+  const addSpace = useCallback(() => setSentence((s) => s + ' '), [])
+
+  // Last token being typed — used to suggest matching words.
+  const currentToken = useMemo(() => {
+    const parts = sentence.split(' ')
+    return parts[parts.length - 1] ?? ''
+  }, [sentence])
+
+  useEffect(() => {
+    const tok = currentToken.toLowerCase()
+    if (tok.length < 2) {
+      setWordSuggestions([])
+      return
+    }
+    const matches = wordsRef.current
+      .filter((w) => w.length > tok.length && w.startsWith(tok))
+      .slice(0, 6)
+    setWordSuggestions(matches)
+  }, [currentToken])
+
+  const completeWord = useCallback(
+    (word: string) => {
+      setSentence((s) => s.slice(0, s.length - currentToken.length) + word + ' ')
+      setWordSuggestions([])
+    },
+    [currentToken],
+  )
 
   // ---------- boot: load shipped model + manual samples, cleanup ----------
   useEffect(() => {
@@ -248,7 +302,28 @@ function App() {
       } catch {
         /* no model on this host — manual training only */
       }
-      // 2) User's own manual samples
+      // 2) J/Z motion-letter templates
+      try {
+        const jzRes = await fetch(JZ_URL)
+        if (jzRes.ok) {
+          const jz = (await jzRes.json()) as TemplateSet
+          trajectoryRef.current.load(jz)
+          setJzReady(true)
+        }
+      } catch {
+        /* J/Z templates optional — static letters still work */
+      }
+      // 3) Common words for word suggestions
+      try {
+        const wRes = await fetch(WORDS_URL)
+        if (wRes.ok) {
+          const words = (await wRes.json()) as string[]
+          if (Array.isArray(words)) wordsRef.current = words
+        }
+      } catch {
+        /* suggestions optional */
+      }
+      // 4) User's own manual samples
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
         if (raw) {
@@ -557,6 +632,15 @@ function App() {
                       ? `Recognizing ${modelInfo.letters} pre-trained letters.`
                       : samplesTotal === 0 && 'Train letters first!'}
                   </p>
+                  <p className="text-[11px] mt-1">
+                    {tracing ? (
+                      <span className="text-accent">✍️ Tracing a motion letter…</span>
+                    ) : jzReady ? (
+                      <span className="text-faint">A–Y static · J/Z by tracing in the air</span>
+                    ) : (
+                      <span className="text-faint">J/Z templates not loaded</span>
+                    )}
+                  </p>
                 </div>
 
                 {/* Top-3 predictions */}
@@ -572,6 +656,7 @@ function App() {
                     {modelInfo && (
                       <p className="text-[10px] font-display font-bold uppercase tracking-[0.2em] text-faint border-t border-white/10 pt-3 mt-3">
                         Model · {modelInfo.letters} letters · {modelInfo.samples} samples · KNN k=5
+                        {jzReady ? ' · + J/Z motion' : ''}
                       </p>
                     )}
                     {predictions.map((p) => (
@@ -601,6 +686,27 @@ function App() {
                   <div className="min-h-16 border border-white/10 px-4 py-3 text-xl text-ink break-words">
                     {sentence || <span className="text-faint text-sm">Sign to build a word…</span>}
                   </div>
+
+                  {/* Word suggestions — complete the word being spelled */}
+                  {wordSuggestions.length > 0 && (
+                    <div className="mt-3">
+                      <p className="text-[10px] font-display font-bold uppercase tracking-[0.24em] text-faint mb-2">
+                        Finish “{currentToken}” with
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {wordSuggestions.map((w) => (
+                          <button
+                            key={w}
+                            onClick={() => completeWord(w)}
+                            className="px-3 py-1.5 border border-accent/40 text-[12px] font-display font-bold text-accent hover:bg-accent hover:text-accent-ink transition-colors"
+                          >
+                            {w}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   <div className="mt-4 flex gap-3 flex-wrap">
                     <button
                       onClick={speakSentence}
@@ -608,6 +714,13 @@ function App() {
                       className="px-4 py-2 bg-accent text-accent-ink text-[11px] font-display font-bold uppercase tracking-[0.2em] disabled:opacity-40 transition-opacity"
                     >
                       Speak
+                    </button>
+                    <button
+                      onClick={addSpace}
+                      disabled={!sentence}
+                      className="px-4 py-2 border border-white/10 text-[11px] font-display font-bold uppercase tracking-[0.2em] text-muted hover:text-ink hover:border-accent transition-colors"
+                    >
+                      ␣ Space
                     </button>
                     <button
                       onClick={backspace}

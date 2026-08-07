@@ -1,6 +1,6 @@
 # SignLang — Documentation
 
-**Status:** Phase 1 complete — ASL alphabet Sign → Text recognition is live on the web app with a **pre-trained 24-letter model** (94.4% holdout accuracy) that auto-loads — no manual training needed to start.
+**Status:** Phase 1 complete — **full A–Z recognition** is live on the web app: 24 static letters via a pre-trained KNN model (94.4% holdout) plus **J and Z as motion letters** (trace them in the air), with **word building** from spelled letters (auto-suggestions + space).
 **Stack:** React + TypeScript (web) · Flutter (mobile) · MediaPipe HandLandmarker · on-device ML, 100% free.
 **Data pipeline:** `tools/` — batch landmark extraction (headless Chromium) + KNN trainer + Kaggle converter.
 
@@ -22,7 +22,8 @@ It ships as a **React web app (PWA)** and a **Flutter mobile app** (Android/iOS)
 ### Sign → Text (recognition)
 - **Live recognition** — camera → 21-point hand skeleton → classified letter/word in real time
 - **Top-3 predictions** with confidence bars, so you can see what the app is "thinking"
-- **Sentence building** — signs accumulate into a sentence with auto-spacing and backspace
+- **All 26 letters** — A–Y (static) plus **J and Z by tracing them in the air** (fingertip-path templates)
+- **Sentence building** — letters accumulate into a sentence; spell a word and **suggestion chips** complete it (tap to finish the word + space); Space / Backspace / Clear controls
 - **Speech output** — hear the sentence read aloud
 - **Skeleton overlay** — the hand-tracking dots are drawn over your camera view (great for learning and debugging)
 
@@ -42,7 +43,7 @@ It ships as a **React web app (PWA)** and a **Flutter mobile app** (Android/iOS)
 
 ## 3. How it works (plain English)
 
-**Recognition path:** every camera frame is processed locally by MediaPipe, which finds the hand and returns 21 landmark points (knuckles, fingertips, wrist) in 3D. Those points are normalized — centered on the wrist and scaled to hand size — so recognition works at any distance. A lightweight classifier maps the shape to a letter or word. The app only commits a letter after several matching frames in a row, so it doesn't flicker between similar signs.
+**Recognition path:** every camera frame is processed locally by MediaPipe, which finds the hand and returns 21 landmark points (knuckles, fingertips, wrist) in 3D. Those points are normalized — centered on the wrist and scaled to hand size — so recognition works at any distance. A lightweight KNN classifier maps the static letter shapes (A–Y). **J and Z are different**: the fingertip path is tracked over time and matched against reference trajectory templates, so you literally trace the letter in the air. The app only commits a letter after several matching frames in a row (or a completed trace), so it doesn't flicker between similar signs.
 
 **Teaching path:** you type text; the app tokenizes it into words, looks each word up in the shared sign dictionary (`signs.json`), and plays the matching sign. Missing words are finger-spelled letter by letter.
 
@@ -111,7 +112,7 @@ flutter run        # on a connected device/emulator
 
 ## 8. Known limits (honest expectations)
 
-- **Static vs. dynamic signs:** letters and held gestures are recognized well (~85–95%). Motion signs like "thank you" need the dynamic-sign engine (Phase 3) — until then they're taught via the dictionary, not recognized live.
+- **Static vs. dynamic signs:** held letters (A–Y) are recognized well (~94% holdout). J and Z work by tracing their shape in the air. Other motion signs like "thank you" still need the Phase-3 dynamic-sign engine — until then they're taught via the dictionary, not recognized live.
 - **Lighting:** recognition prefers decent lighting and a plain background.
 - **Two-handed signs:** supported by MediaPipe (multi-hand), handled progressively from Phase 2.
 - **Finger-spelling is slow but always works** — it's the guaranteed fallback, not a bug.

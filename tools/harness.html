@@ -35,6 +35,42 @@
     let lm = null
 
     // items: [{ file: 'frame_0001.png', label: 'A' }, ...]
+    // Motion-letter mode: return the fingertip path (index tip minus wrist,
+    // in normalized image units) for each frame where a hand is visible.
+    // Used to build J/Z trajectory templates.
+    window.__extractPath = async (items, minScore) => {
+      if (!lm) {
+        const fileset = await FilesetResolver.forVisionTasks('/wasm')
+        lm = await HandLandmarker.createFromOptions(fileset, {
+          baseOptions: { modelAssetPath: '/models/hand_landmarker.task', delegate: 'CPU' },
+          runningMode: 'IMAGE',
+          numHands: 1,
+        })
+      }
+      const pts = []
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i]
+        const blob = await fetch('/frames/' + item.file).then((r) => r.blob())
+        const bmp = await createImageBitmap(blob)
+        const res = lm.detect(bmp)
+        bmp.close?.()
+        const hands = res.landmarks ?? []
+        if (hands.length === 0) continue
+        const scores = res.handedness ?? []
+        let best = null
+        for (let h = 0; h < hands.length; h++) {
+          const s = scores[h]?.[0]?.score ?? 0
+          if (!best || s > best.score) best = { lms: hands[h], score: s }
+        }
+        if (!best || best.score < minScore) continue
+        const wrist = best.lms[0]
+        const tip = best.lms[8]
+        pts.push({ x: tip.x - wrist.x, y: tip.y - wrist.y, label: item.label })
+        if ((i + 1) % 200 === 0) console.log(`[harness] path ${i + 1}/${items.length} frames`)
+      }
+      return pts
+    }
+
     window.__extract = async (items, minScore) => {
       if (!lm) {
         const fileset = await FilesetResolver.forVisionTasks('/wasm')
