@@ -254,7 +254,7 @@
   },
   "letter_images": {
     "source": "iStock vector ASL alphabet poster (media.istockphoto.com/id/1306688274, 2048x2048)",
-    "method": "Hand-cell detection per row (7/6/7/6 layout, labels a-g / h-m / n-t / u-z read via connected-component glyph decoding) -> per-cell SAFE ZONES from gap midpoints -> square crop CLAMPED inside its own cell (window can never reach a neighbor hand -> zero cross-letter interference) -> tight ink bbox -> square crop with 18% padding -> LANCZOS to 512x512; v2 re-crop fixes neighbor bleed that affected B/C/D/F/G/H etc.",
+    "method": "Hand-cell detection per row (7/6/7/6 layout, labels a-g / h-m / n-t / u-z read via connected-component glyph decoding) -> per-cell SAFE ZONES from gap midpoints -> square crop CLAMPED inside its own cell (zero cross-letter interference) -> v3: aspect-preserving fit onto a 4:3 (512x384) canvas so letters fill the wide aspect-video display box like word videos, with 10% breathing room; fixes the v2 distortion where cell-clamped tall windows were force-stretched to 512x512 (hands rendered ~2x too wide)",
     "watermark": "iStock badge at bottom-right (overlapped the T cell) removed via light-gray threshold strip inside the badge zone + badge zone painted white in the final T crop",
     "shipped": "26 PNGs in web/public/signs/letters/, ~2.2MB total",
     "replaces": "previous MediaPipe best-frame video stills (commit 78e27f4)"
