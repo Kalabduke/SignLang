@@ -30,7 +30,7 @@ It ships as a **React web app (PWA)** live at **signlang1.netlify.app**. It star
 
 ### Media library
 - Words: real ASL clips from the **WLASL v0.3** dataset (direct MP4s) + aslbricks.org / startasl.com — compressed to h264 480px, ~3MB total
-- Letters: **still images** of the handshape for A–Z — the cleanest frame was picked from each Jack Hartmann letter clip via MediaPipe hand detection and cropped to a square 512px image (one consistent signer)
+- Letters: **still images** of the handshape for A–Z — all 26 handshapes cropped from the iStock ASL alphabet vector poster (2048×2048, asset 1306688274), tight-cropped per hand cell, watermark badge removed from the T cell, upscaled to clean 512×512 white-background PNGs (one consistent illustrated style)
 - `web/public/signs/index.json` maps every word/letter to its clip + category
 
 ---
@@ -38,7 +38,7 @@ It ships as a **React web app (PWA)** live at **signlang1.netlify.app**. It star
 ## 3. Data pipeline (`tools/`)
 
 - `tools/src/download-signs.py` — reads the WLASL manifest, downloads word videos from working hosts, compresses with ffmpeg, builds `signs/index.json`
-- `tools/src/extract-letter-images.ts` — picks the sharpest MediaPipe-detected hand frame per letter clip and crops a square letter image
+- `tools/src/extract-letter-images.ts` — (legacy) picked the sharpest MediaPipe-detected hand frame per letter clip; superseded by the iStock poster crop pipeline
 - Letter clips are cut from the Jack Hartmann alphabet video by linear segment mapping
 - Re-running the downloader adds more words (WLASL has 2,000 glosses, 672 of which match our common-word list)
 

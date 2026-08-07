@@ -1,25 +1,30 @@
 [
- {
-  "date": "2026-08-07",
-  "milestone": "Pivot to teaching-only Text \u2192 Sign guide",
-  "what": [
-   "Removed camera recognition, in-app training, KNN model, trajectory matcher, MediaPipe wasm",
-   "Downloaded 117 real ASL word videos (WLASL + aslbricks + startasl) and 26 letter clips (Jack Hartmann)",
-   "Compressed all clips to h264 480px (~3MB total)",
-   "Built signs/index.json with word\u2192src, letter\u2192src, and 10 teaching categories",
-   "Rewrote App.tsx: translate box, alphabet grid with handshape tips, searchable/categorized dictionary, fingerspell fallback, 0.5\u00d7/0.75\u00d7/1\u00d7 learning speed",
-   "Dropped @mediapipe/tasks-vision dependency; JS bundle 369KB \u2192 202KB"
-  ]
- },
- {
-  "date": "2026-08-07",
-  "milestone": "Letters \u2192 handshape images",
-  "what": [
-   "Added tools/src/extract-letter-images.ts: MediaPipe best-frame pick per letter clip, square 512px PNG crop",
-   "Generated 26 letter images (a\u2013z.png) from the Jack Hartmann letter clips",
-   "signs/index.json letters now point to .png images",
-   "App renders letters as <img> with timer-based finger-spelling advancement (1.8s / speed)",
-   "Removed the 26 letter .mp4 clips (superseded by images)"
-  ]
- }
+  {
+    "date": "2026-08-07",
+    "title": "Letter images now from iStock ASL vector poster (2048px, watermark-free crops)",
+    "summary": "Replaced the MediaPipe video-frame letter stills with all 26 handshapes cropped from the iStock ASL alphabet vector illustration (2048x2048, asset 1306688274) shared by the user. Detected the 7/6/7/6 hand grid via ink column profiles, decoded the a-g / h-m / n-t / u-z label strips with connected-component glyph reading, tight-cropped each hand cell, removed the iStock badge from the T cell by thresholding the light-gray overlay inside its zone, upscaled with LANCZOS to clean 512x512 white-background PNGs (~2.2MB total). Verified all 26 handshapes visually (A fist, B flat, F OK, R crossed, T thumb-between, etc.) and confirmed the letter mapping via label strips + shapes."
+  },
+  {
+    "date": "2026-08-07",
+    "milestone": "Pivot to teaching-only Text → Sign guide",
+    "what": [
+      "Removed camera recognition, in-app training, KNN model, trajectory matcher, MediaPipe wasm",
+      "Downloaded 117 real ASL word videos (WLASL + aslbricks + startasl) and 26 letter clips (Jack Hartmann)",
+      "Compressed all clips to h264 480px (~3MB total)",
+      "Built signs/index.json with word→src, letter→src, and 10 teaching categories",
+      "Rewrote App.tsx: translate box, alphabet grid with handshape tips, searchable/categorized dictionary, fingerspell fallback, 0.5×/0.75×/1× learning speed",
+      "Dropped @mediapipe/tasks-vision dependency; JS bundle 369KB → 202KB"
+    ]
+  },
+  {
+    "date": "2026-08-07",
+    "milestone": "Letters → handshape images",
+    "what": [
+      "Added tools/src/extract-letter-images.ts: MediaPipe best-frame pick per letter clip, square 512px PNG crop",
+      "Generated 26 letter images (a–z.png) from the Jack Hartmann letter clips",
+      "signs/index.json letters now point to .png images",
+      "App renders letters as <img> with timer-based finger-spelling advancement (1.8s / speed)",
+      "Removed the 26 letter .mp4 clips (superseded by images)"
+    ]
+  }
 ]
