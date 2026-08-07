@@ -1,16 +1,14 @@
-{
-  "projects": {},
-  "latest_changes": [
-    {
-      "ts": "2026-08-07T12:27:05",
-      "project": "SignLang",
-      "change": "Pre-trained alphabet model from 3 video sources (Jack Hartmann, Learn How to Sign, WLASL 21 letter clips) \u2014 ~2,300 samples, 94.4% holdout KNN accuracy, 24 static letters (J/Z excluded as motion signs). tools/ pipeline: headless-Chromium batch extractor (Node GL was ~15s/frame, in-browser CPU ~0.4s/frame), KNN trainer with per-letter report, Kaggle converter awaiting kaggle.json. Web Recognize tab auto-loads model/alphabet.json at startup; manual training layers on top."
-    },
-    {
-      "ts": "2026-08-07T12:55:14",
-      "project": "SignLang",
-      "change": "FULL A-Z: added J/Z motion-letter recognition via fingertip-trajectory templates (extracted from the same signer videos, tools/src/extract-jz.ts + harness __extractPath; TrajectoryMatcher in web/src/vision/trajectory.ts; KNN commits suppressed while tracing). Word building: 780 common English words (web/public/words/common.json), suggestion chips complete the spelled word + Space button. Typecheck + build green; all assets ship in dist."
-    }
-  ],
-  "conventions": {}
-}
+[
+ {
+  "date": "2026-08-07",
+  "milestone": "Pivot to teaching-only Text \u2192 Sign guide",
+  "what": [
+   "Removed camera recognition, in-app training, KNN model, trajectory matcher, MediaPipe wasm",
+   "Downloaded 117 real ASL word videos (WLASL + aslbricks + startasl) and 26 letter clips (Jack Hartmann)",
+   "Compressed all clips to h264 480px (~3MB total)",
+   "Built signs/index.json with word\u2192src, letter\u2192src, and 10 teaching categories",
+   "Rewrote App.tsx: translate box, alphabet grid with handshape tips, searchable/categorized dictionary, fingerspell fallback, 0.5\u00d7/0.75\u00d7/1\u00d7 learning speed",
+   "Dropped @mediapipe/tasks-vision dependency; JS bundle 369KB \u2192 202KB"
+  ]
+ }
+]

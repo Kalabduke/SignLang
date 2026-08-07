@@ -1,256 +1,255 @@
 {
-  "schema_version": "1.0",
-  "created": "2026-08-07",
-  "last_updated": "2026-08-07",
-  "project": {
-    "name": "SignLang",
-    "tagline": "A sign language translator that teaches and translates \u2014 ASL first, Ethiopian Sign Language next.",
-    "description": "Two-way sign language translator: (1) Sign \u2192 Text \u2014 camera reads hand gestures via MediaPipe hand landmarks and translates them to text + speech in real time; (2) Text \u2192 Sign \u2014 type any word or sentence and the app shows/plays how to sign it, so new learners can study. Ships as a React web app (PWA, Netlify) and a Flutter mobile app (Android/iOS). Starts with American Sign Language (ASL) since datasets are abundant, then adds Ethiopian Sign Language (EthSL/Amharic) \u2014 the locally valuable differentiator.",
-    "status": "PLANNING \u2014 files created, no code scaffolded yet",
-    "github": "TBD (create new repo, e.g. github.com/Kalabduke/SignLang.git)",
-    "live_url": "TBD (Netlify deploy)",
-    "license": "MIT"
+ "schema_version": "1.0",
+ "created": "2026-08-07",
+ "last_updated": "2026-08-07",
+ "project": {
+  "name": "SignLang",
+  "tagline": "A sign language translator that teaches and translates \u2014 ASL first, Ethiopian Sign Language next.",
+  "description": "Two-way sign language translator: (1) Sign \u2192 Text \u2014 camera reads hand gestures via MediaPipe hand landmarks and translates them to text + speech in real time; (2) Text \u2192 Sign \u2014 type any word or sentence and the app shows/plays how to sign it, so new learners can study. Ships as a React web app (PWA, Netlify) and a Flutter mobile app (Android/iOS). Starts with American Sign Language (ASL) since datasets are abundant, then adds Ethiopian Sign Language (EthSL/Amharic) \u2014 the locally valuable differentiator.",
+  "status": "PLANNING \u2014 files created, no code scaffolded yet",
+  "github": "TBD (create new repo, e.g. github.com/Kalabduke/SignLang.git)",
+  "live_url": "TBD (Netlify deploy)",
+  "license": "MIT"
+ },
+ "tech_stack": {
+  "web": "React 18+ (Vite) + TypeScript, Tailwind CSS, deployed to Netlify",
+  "mobile": "Flutter (Dart) \u2014 Android + iOS from one codebase",
+  "vision": "MediaPipe Tasks Vision \u2014 HandLandmarker (21 3D landmarks per hand, WebGL/WASM on web; MediaPipe on-device on Flutter)",
+  "ml_classifier": "Static signs: in-browser KNN (TF.js) or RandomForest/SVM exported to ONNX (onnxruntime-web). Dynamic signs: sliding-window sequence model or Dynamic Time Warping (DTW)",
+  "tts": "Web Speech API (browser) + flutter_tts (mobile) \u2014 spoken output, free",
+  "storage_optional": "Supabase (free) only if we add accounts/user-trained models later \u2014 NOT needed for MVP",
+  "hosting": "Netlify (web, free), Flutter build \u2192 APK/AAB + stores",
+  "datasets": "ASL: public landmark datasets (Kaggle ASL alphabets, mediapipe-pose datasets). EthSL: Mendeley Amharic Sign Language datasets + community repos (yohannis-abraham/Ethiopian-Sign-Language-Recognition-CNN) + Scientific Reports 2025 skeleton-based ESL study (Gonfa et al.)"
+ },
+ "directions": {
+  "sign_to_text": {
+   "flow": "Camera (getUserMedia) \u2192 HandLandmarker \u2192 21 normalized landmarks \u2192 classifier \u2192 letter/word \u2192 text \u2192 speech",
+   "latency_target": "under 150ms per prediction (in-browser inference is ~15ms/frame)",
+   "accuracy_target": "85\u201395% on static alphabet with proper normalization (center on wrist, scale by hand size)",
+   "notes": "Legacy: recognition pipeline (MediaPipe + KNN + trajectory) still exists in git history under tools/ and can be resurrected, but the shipped app is Text \u2192 Sign only.",
+   "status": "REMOVED \u2014 app pivoted to teaching-only (2026-08-07). Camera recognition and its model assets were deleted from the web app."
   },
-  "tech_stack": {
-    "web": "React 18+ (Vite) + TypeScript, Tailwind CSS, deployed to Netlify",
-    "mobile": "Flutter (Dart) \u2014 Android + iOS from one codebase",
-    "vision": "MediaPipe Tasks Vision \u2014 HandLandmarker (21 3D landmarks per hand, WebGL/WASM on web; MediaPipe on-device on Flutter)",
-    "ml_classifier": "Static signs: in-browser KNN (TF.js) or RandomForest/SVM exported to ONNX (onnxruntime-web). Dynamic signs: sliding-window sequence model or Dynamic Time Warping (DTW)",
-    "tts": "Web Speech API (browser) + flutter_tts (mobile) \u2014 spoken output, free",
-    "storage_optional": "Supabase (free) only if we add accounts/user-trained models later \u2014 NOT needed for MVP",
-    "hosting": "Netlify (web, free), Flutter build \u2192 APK/AAB + stores",
-    "datasets": "ASL: public landmark datasets (Kaggle ASL alphabets, mediapipe-pose datasets). EthSL: Mendeley Amharic Sign Language datasets + community repos (yohannis-abraham/Ethiopian-Sign-Language-Recognition-CNN) + Scientific Reports 2025 skeleton-based ESL study (Gonfa et al.)"
+  "text_to_sign": {
+   "flow": "Type text \u2192 tokenize into words/letters \u2192 look up signs/index.json \u2192 play real ASL video clips (words) or letter clips (alphabet + finger-spelling fallback) \u2192 speed control 0.5\u00d7/0.75\u00d7/1\u00d7 for learning",
+   "use_case": "Teaching mode \u2014 new people learn how to sign by watching",
+   "output_formats": "Shipped: 117 word videos + 26 letter videos (real signers, compressed h264, ~3MB total). Later: animated hand avatar, EthSL videos.",
+   "notes": "Dictionary entries keyed by (language, word) with fallback to finger-spelling letter-by-letter when a word has no entry",
+   "status": "LIVE (Phase 1 complete) \u2014 the app is now a teaching guide"
+  }
+ },
+ "languages_roadmap": {
+  "asl": {
+   "status": "Phase 1 target",
+   "alphabet": "26 static letters \u2014 easy, datasets abundant",
+   "numbers": "0\u20139 static",
+   "common_words": "hello, thank you, please, yes, no, help, water, food, sorry, love (dynamic signs) \u2014 Phase 2/3"
   },
-  "directions": {
-    "sign_to_text": {
-      "flow": "Camera (getUserMedia) \u2192 HandLandmarker \u2192 21 normalized landmarks \u2192 classifier \u2192 letter/word \u2192 text \u2192 speech",
-      "latency_target": "under 150ms per prediction (in-browser inference is ~15ms/frame)",
-      "accuracy_target": "85\u201395% on static alphabet with proper normalization (center on wrist, scale by hand size)",
-      "notes": "Video never leaves the device \u2014 fully private, free forever, no cold starts"
-    },
-    "text_to_sign": {
-      "flow": "Type text \u2192 tokenize into words/letters \u2192 look up sign dictionary \u2192 play video/GIF or animated hand avatar + text description \u2192 voice the word",
-      "use_case": "Teaching mode \u2014 new people learn how to sign by watching",
-      "output_formats": "Phase 1: video/GIF dictionary entries. Later: animated 3D/2D hand avatar",
-      "notes": "Dictionary entries keyed by (language, word) with fallback to finger-spelling letter-by-letter when a word has no entry"
-    }
+  "ethsl": {
+   "status": "Phase 4 target (the differentiator)",
+   "alphabet": "Amharic sign alphabet (some letters share handshapes with ASL, some are unique \u2014 needs its own dataset)",
+   "datasets": "Mendeley Amharic Sign Language datasets, community CNN repos, Scientific Reports 2025 skeleton-based ESL dataset",
+   "note": "No commercial library supports EthSL out of the box \u2014 custom classifier required. This is the locally-valuable moat."
+  }
+ },
+ "features": {
+  "sign_to_text": {
+   "status": "REMOVED from app \u2014 legacy in git history",
+   "note": "Pivoted 2026-08-07: user wanted a teaching guide, not a translator"
   },
-  "languages_roadmap": {
-    "asl": {
-      "status": "Phase 1 target",
-      "alphabet": "26 static letters \u2014 easy, datasets abundant",
-      "numbers": "0\u20139 static",
-      "common_words": "hello, thank you, please, yes, no, help, water, food, sorry, love (dynamic signs) \u2014 Phase 2/3"
-    },
-    "ethsl": {
-      "status": "Phase 4 target (the differentiator)",
-      "alphabet": "Amharic sign alphabet (some letters share handshapes with ASL, some are unique \u2014 needs its own dataset)",
-      "datasets": "Mendeley Amharic Sign Language datasets, community CNN repos, Scientific Reports 2025 skeleton-based ESL dataset",
-      "note": "No commercial library supports EthSL out of the box \u2014 custom classifier required. This is the locally-valuable moat."
-    }
+  "text_to_sign": {
+   "status": "LIVE",
+   "translate_box": "Type a word/phrase \u2192 Show sign \u2192 plays the sign in the display box",
+   "alphabet_grid": "A\u2013Z grid \u2014 tap a letter to watch the handshape clip + read how to form it (26 teaching tips)",
+   "word_dictionary": "117 common words, searchable + 10 categories (greetings, family, food, actions, colors, numbers, time, places, questions, describing)",
+   "fingerspell_fallback": "Unknown words are spelled letter-by-letter with the letter clips automatically",
+   "sign_player": "Video player with play/pause, replay, prev/next for multi-word phrases, and 0.5\u00d7/0.75\u00d7/1\u00d7 learning speed",
+   "media_source": "Real ASL videos: WLASL v0.3 manifest direct MP4s + aslbricks.org/startasl.com clips for words; Jack Hartmann alphabet video segments for all 26 letters"
   },
-  "features": {
-    "sign_to_text": {
-      "live_recognition": "Real-time letter/word recognition from camera feed",
-      "text_accumulation": "Recognized signs accumulate into a sentence with auto-space + backspace control",
-      "speech_output": "Speak the accumulated sentence via Web Speech API / flutter_tts",
-      "confidence_display": "Show top-3 predictions with confidence bars",
-      "hand_overlay": "Draw the 21 landmark skeleton over the camera preview (teaching aid + debug)"
-    },
-    "text_to_sign": {
-      "search": "Search dictionary by word (EN + Amharic later)",
-      "sign_player": "Loop/slow-motion playback of the sign video/GIF",
-      "finger_spell_fallback": "Unknown words auto-finger-spelled letter by letter",
-      "learn_mode": "Quiz mode \u2014 app shows a sign, learner guesses the word; or shows word, learner signs"
-    },
-    "in_app_training": {
-      "record_samples": "Record N samples per sign straight in the app (KNN mode)",
-      "export_import": "Export/import trained landmark datasets as JSON",
-      "personal_models": "Optional Supabase sync for user-trained models (later)"
-    },
-    "platform_parity": {
-      "web": "React PWA \u2014 camera, TTS, offline shell",
-      "mobile": "Flutter \u2014 same features native, on-device MediaPipe",
-      "shared": "Same dictionary JSON + same landmark schema so both platforms stay in sync"
-    }
+  "in_app_training": {
+   "status": "REMOVED \u2014 training UI deleted with the recognition pivot"
   },
-  "data_model": {
-    "sign_dictionary": {
-      "file": "shared/signs.json (web) / assets/signs.json (Flutter)",
-      "fields": {
-        "id": "uuid/string",
-        "language": "asl | ethsl",
-        "word": "the English or Amharic word",
-        "type": "letter | number | word | phrase",
-        "handshape": "optional description of handshape",
-        "media": "path to video/GIF or animated-avatar key",
-        "description": "plain-text how-to-sign instructions",
-        "category": "greeting | food | emergency | common | ..."
-      }
-    },
-    "landmark_sample": {
-      "fields": [
-        "63 floats (21 landmarks x 3 coords x,y,z)",
-        "normalized: centered on wrist, scaled by hand size",
-        "optional: handedness (left/right)",
-        "optional: per-sample confidence"
-      ],
-      "format": "JSON array or CSV for Python training"
-    },
-    "classifier_model": {
-      "static": "KNN (in-app) or ONNX RandomForest/SVM (offline-trained)",
-      "dynamic": "DTW template bank or small sequence model (TF.js / tflite)",
-      "export_targets": [
-        "onnxruntime-web",
-        "TF.js",
-        "tflite (Flutter)"
-      ]
-    }
+  "platform_parity": {
+   "web": "React + Vite + Tailwind v4 PWA \u2014 live at signlang1.netlify.app",
+   "mobile": "Flutter \u2014 not yet scaffolded"
+  }
+ },
+ "data_model": {
+  "sign_dictionary": {
+   "file": "shared/signs.json (web) / assets/signs.json (Flutter)",
+   "fields": {
+    "id": "uuid/string",
+    "language": "asl | ethsl",
+    "word": "the English or Amharic word",
+    "type": "letter | number | word | phrase",
+    "handshape": "optional description of handshape",
+    "media": "path to video/GIF or animated-avatar key",
+    "description": "plain-text how-to-sign instructions",
+    "category": "greeting | food | emergency | common | ..."
+   }
   },
-  "architecture_overview": {
-    "layers": [
-      "Presentation: React components (web) / Flutter widgets (mobile)",
-      "Application: use-cases \u2014 RecognizeSign, TeachSign, LearnMode, Speak",
-      "Domain: sign dictionary, prediction pipeline, tokenizer",
-      "Infrastructure: MediaPipe HandLandmarker, classifier runtime, TTS engine, storage"
-    ],
-    "shared": "A single signs.json + landmark normalization spec guarantees web and mobile behave identically",
-    "detail_file": "docs/ARCHITECTURE.md"
+  "landmark_sample": {
+   "fields": [
+    "63 floats (21 landmarks x 3 coords x,y,z)",
+    "normalized: centered on wrist, scaled by hand size",
+    "optional: handedness (left/right)",
+    "optional: per-sample confidence"
+   ],
+   "format": "JSON array or CSV for Python training"
   },
-  "phases": [
-    {
-      "phase": 0,
-      "name": "Foundation",
-      "tasks": [
-        "Create GitHub repo + Netlify site",
-        "Scaffold React (Vite + TS + Tailwind) web app",
-        "Scaffold Flutter app (android/ios)",
-        "Define shared signs.json schema + landmark spec",
-        "Write README + wire CI (Netlify auto-deploy)"
-      ],
-      "done": true
-    },
-    {
-      "phase": 1,
-      "name": "ASL Alphabet MVP (Sign \u2192 Text, web)",
-      "tasks": [
-        "getUserMedia camera + front-camera mirroring (reuse Pulse patterns)",
-        "Integrate MediaPipe HandLandmarker in a web worker/rAF loop",
-        "Normalize 21 landmarks + build in-app KNN trainer",
-        "Recognize 26 ASL letters + 0\u20139, show top-3 confidence",
-        "Sentence accumulation + speech output",
-        "Deploy to Netlify"
-      ],
-      "done": true,
-      "notes": "FULL A\u2013Z. 24 static letters (A\u2013Y minus J) via pre-trained KNN model (~2,300 samples, 94.4% holdout) + J/Z as MOTION letters via fingertip-trajectory templates extracted from the same signer videos (web/public/model/jz-templates.json; 5 J + 4 Z normalized 32-point paths). App feeds index-tip-minus-wrist into TrajectoryMatcher; while tracing, static KNN commits are suppressed; on trace end the path is resampled/normalized and matched against templates with a margin rule. WORD BUILDING: 780 common English words in web/public/words/common.json; as letters spell a word, suggestion chips appear to complete it (tap = finish word + space); Space button added. All recognition runs on-device."
-    },
-    {
-      "phase": 2,
-      "name": "Text \u2192 Sign teaching mode (web)",
-      "tasks": [
-        "Build searchable dictionary UI with sign player (loop/slow-mo)",
-        "Seed ASL dictionary with common words (videos/GIFs from open sources or recorded)",
-        "Finger-spelling fallback for unknown words",
-        "Learn/quiz mode",
-        "Deploy"
-      ],
-      "done": false
-    },
-    {
-      "phase": 3,
-      "name": "Words + dynamic signs + offline model",
-      "tasks": [
-        "Train RandomForest/SVM on ASL word landmark dataset in Python",
-        "Export to ONNX + run in browser (onnxruntime-web)",
-        "DTW/sequence handling for dynamic signs",
-        "Export/import user-trained samples"
-      ],
-      "done": false
-    },
-    {
-      "phase": 4,
-      "name": "Ethiopian Sign Language",
-      "tasks": [
-        "Collect/normalize EthSL datasets (Mendeley, community repos, 2025 study)",
-        "Train EthSL alphabet + common words classifier",
-        "Add Amharic dictionary + search (i18n)",
-        "Bilingual UI (EN + Amharic)"
-      ],
-      "done": false
-    },
-    {
-      "phase": 5,
-      "name": "Flutter mobile app",
-      "tasks": [
-        "Port recognition pipeline to Flutter (on-device MediaPipe + tflite)",
-        "Text \u2192 sign player + learn mode on mobile",
-        "TTS via flutter_tts",
-        "Build APK (and iOS if a Mac/account is available)"
-      ],
-      "done": false
-    },
-    {
-      "phase": 6,
-      "name": "Polish, scale & store",
-      "tasks": [
-        "Offline PWA support (service worker, manifest)",
-        "Optional Supabase accounts + saved user models",
-        "Accessibility (screen-reader labels, captions)",
-        "App store listings (Play Store, APK on GitHub Releases)"
-      ],
-      "done": false
-    }
+  "classifier_model": {
+   "static": "KNN (in-app) or ONNX RandomForest/SVM (offline-trained)",
+   "dynamic": "DTW template bank or small sequence model (TF.js / tflite)",
+   "export_targets": [
+    "onnxruntime-web",
+    "TF.js",
+    "tflite (Flutter)"
+   ]
+  }
+ },
+ "architecture_overview": {
+  "layers": [
+   "Presentation: React components (web) / Flutter widgets (mobile)",
+   "Application: use-cases \u2014 RecognizeSign, TeachSign, LearnMode, Speak",
+   "Domain: sign dictionary, prediction pipeline, tokenizer",
+   "Infrastructure: MediaPipe HandLandmarker, classifier runtime, TTS engine, storage"
   ],
-  "free_stack_notes": [
-    "All inference is client-side \u2014 no GPU servers, no API keys, no cold starts, unlimited users on free hosting",
-    "Netlify free tier serves the React PWA; Flutter free to build",
-    "MediaPipe HandLandmarker is free and open-source (Apache 2.0)",
-    "TTS is free (browser + flutter_tts)",
-    "Supabase only if/when user accounts are needed"
-  ],
-  "known_risks_and_notes": {
-    "static_vs_dynamic": "Frame-by-frame classification is ~85\u201395% accurate for static letters but fails on motion signs \u2014 dynamic signs need DTW or a sequence model (Phase 3)",
-    "hand_size_normalization": "Landmarks MUST be normalized (centered on wrist, scaled by hand size) or accuracy collapses across camera distances",
-    "lighting_and_background": "Recognition accuracy depends on decent lighting; recommend a plain background in-app hint",
-    "ethsl_data_quality": "Public EthSL datasets are small and variable \u2014 expect to record additional samples locally",
-    "finger_spelling": "For MVP, unknown words finger-spell letter-by-letter (slow but works) \u2014 a required fallback, not a bug",
-    "two_handed_signs": "ASL includes two-handed signs; HandLandmarker supports multi-hand \u2014 the pipeline must handle 2 hands, Phase 2/3"
+  "shared": "A single signs.json + landmark normalization spec guarantees web and mobile behave identically",
+  "detail_file": "docs/ARCHITECTURE.md"
+ },
+ "phases": [
+  {
+   "phase": 0,
+   "name": "Foundation",
+   "tasks": [
+    "Create GitHub repo + Netlify site",
+    "Scaffold React (Vite + TS + Tailwind) web app",
+    "Scaffold Flutter app (android/ios)",
+    "Define shared signs.json schema + landmark spec",
+    "Write README + wire CI (Netlify auto-deploy)"
+   ],
+   "done": true
   },
-  "full_feature_checklist": [
-    "Real-time Sign \u2192 Text via camera + MediaPipe",
-    "Top-3 predictions with confidence",
-    "Sentence accumulation + backspace",
-    "Speech output (Web Speech / flutter_tts)",
-    "Text \u2192 Sign teaching mode with player",
+  {
+   "phase": 1,
+   "name": "ASL Alphabet MVP (Sign \u2192 Text, web)",
+   "tasks": [
+    "getUserMedia camera + front-camera mirroring (reuse Pulse patterns)",
+    "Integrate MediaPipe HandLandmarker in a web worker/rAF loop",
+    "Normalize 21 landmarks + build in-app KNN trainer",
+    "Recognize 26 ASL letters + 0\u20139, show top-3 confidence",
+    "Sentence accumulation + speech output",
+    "Deploy to Netlify"
+   ],
+   "done": true,
+   "notes": "FULL A\u2013Z. 24 static letters (A\u2013Y minus J) via pre-trained KNN model (~2,300 samples, 94.4% holdout) + J/Z as MOTION letters via fingertip-trajectory templates extracted from the same signer videos (web/public/model/jz-templates.json; 5 J + 4 Z normalized 32-point paths). App feeds index-tip-minus-wrist into TrajectoryMatcher; while tracing, static KNN commits are suppressed; on trace end the path is resampled/normalized and matched against templates with a margin rule. WORD BUILDING: 780 common English words in web/public/words/common.json; as letters spell a word, suggestion chips appear to complete it (tap = finish word + space); Space button added. All recognition runs on-device."
+  },
+  {
+   "phase": 2,
+   "name": "Text \u2192 Sign teaching mode (web)",
+   "tasks": [
+    "Build searchable dictionary UI with sign player (loop/slow-mo)",
+    "Seed ASL dictionary with common words (videos/GIFs from open sources or recorded)",
     "Finger-spelling fallback for unknown words",
     "Learn/quiz mode",
-    "In-app KNN training (record own signs)",
-    "Offline-trained ONNX classifier",
-    "Dynamic sign support (DTW/sequence)",
-    "ASL alphabet + numbers + common words",
-    "Ethiopian Sign Language alphabet + words",
-    "Bilingual EN/Amharic UI",
-    "React PWA (installable, offline shell)",
-    "Flutter Android app (+ iOS)",
-    "Export/import trained landmark datasets",
-    "Hand skeleton overlay on camera preview"
-  ],
-  "status": "PHASE 1 COMPLETE \u2014 ASL alphabet Sign->Text MVP on web: camera + MediaPipe HandLandmarker + in-app KNN training + live top-3 recognition + sentence buffer + speech. Next: Phase 2 (Text->Sign teaching).",
-  "github": "https://github.com/Kalabduke/SignLang",
-  "live_url": "https://signlang1.netlify.app (user-connected Netlify site)",
-  "data_pipeline": {
-    "status": "operational",
-    "tools_dir": "tools/",
-    "extractor": "tools/src/extract.ts \u2014 headless-Chromium batch extractor (ffmpeg frames + MediaPipe HandLandmarker via harness.html). Node-native MediaPipe was abandoned: software-GL inference ~15s/frame; in-browser CPU (WASM SIMD) is ~0.4s/frame and matches production inference.",
-    "trainer": "tools/src/train.ts \u2014 merges tools/data/samples-*.json, stratified holdout accuracy, writes web/public/model/alphabet.json (KnnClassifier.load() format).",
-    "kaggle_converter": "tools/src/kaggle-subset.ts \u2014 Route A: converts Kaggle asl-fingerspelling parquet landmarks (letter-only subset) into samples. REQUIRES ~/.kaggle/kaggle.json (free Kaggle account -> Settings -> API -> Create New Token). Not yet run.",
-    "sources": {
-      "jack_hartmann_youtube": "WP1blVh1ZQM (See It, Say It, Sign It) \u2014 alphabet segmentation",
-      "learn_how_to_sign_youtube": "DBQINq0SsAw (13-min ASL alphabet tutorial) \u2014 alphabet segmentation",
-      "wlasl": "dxli94/WLASL start_kit/WLASL_v0.3.json \u2014 21 single-letter glosses (a,b,d,e,f,g,h,i,j,k,m,n,o,p,q,r,s,t,u,v,w), direct MP4 links"
-    },
-    "accuracy": "94.4% overall holdout (543/575), k=5; weakest: S 76%, U 79%, X 82%",
-    "next_data_boost": "Run kaggle-subset.ts (letter-only parquet, hundreds of signers) -> retrain; expect >98%. J/Z need dynamic (sequence) models in Phase 3.",
-    "jz_templates": "tools/src/extract-jz.ts \u2014 builds J/Z trajectory templates from alphabet videos: fingertip path per frame (harness __extractPath), motion bursts, top-4 longest per letter, resample 32 + normalize; verified inter-letter separation 0.442."
+    "Deploy"
+   ],
+   "done": false
+  },
+  {
+   "phase": 3,
+   "name": "Words + dynamic signs + offline model",
+   "tasks": [
+    "Train RandomForest/SVM on ASL word landmark dataset in Python",
+    "Export to ONNX + run in browser (onnxruntime-web)",
+    "DTW/sequence handling for dynamic signs",
+    "Export/import user-trained samples"
+   ],
+   "done": false
+  },
+  {
+   "phase": 4,
+   "name": "Ethiopian Sign Language",
+   "tasks": [
+    "Collect/normalize EthSL datasets (Mendeley, community repos, 2025 study)",
+    "Train EthSL alphabet + common words classifier",
+    "Add Amharic dictionary + search (i18n)",
+    "Bilingual UI (EN + Amharic)"
+   ],
+   "done": false
+  },
+  {
+   "phase": 5,
+   "name": "Flutter mobile app",
+   "tasks": [
+    "Port recognition pipeline to Flutter (on-device MediaPipe + tflite)",
+    "Text \u2192 sign player + learn mode on mobile",
+    "TTS via flutter_tts",
+    "Build APK (and iOS if a Mac/account is available)"
+   ],
+   "done": false
+  },
+  {
+   "phase": 6,
+   "name": "Polish, scale & store",
+   "tasks": [
+    "Offline PWA support (service worker, manifest)",
+    "Optional Supabase accounts + saved user models",
+    "Accessibility (screen-reader labels, captions)",
+    "App store listings (Play Store, APK on GitHub Releases)"
+   ],
+   "done": false
   }
+ ],
+ "free_stack_notes": [
+  "All inference is client-side \u2014 no GPU servers, no API keys, no cold starts, unlimited users on free hosting",
+  "Netlify free tier serves the React PWA; Flutter free to build",
+  "MediaPipe HandLandmarker is free and open-source (Apache 2.0)",
+  "TTS is free (browser + flutter_tts)",
+  "Supabase only if/when user accounts are needed"
+ ],
+ "known_risks_and_notes": {
+  "static_vs_dynamic": "Frame-by-frame classification is ~85\u201395% accurate for static letters but fails on motion signs \u2014 dynamic signs need DTW or a sequence model (Phase 3)",
+  "hand_size_normalization": "Landmarks MUST be normalized (centered on wrist, scaled by hand size) or accuracy collapses across camera distances",
+  "lighting_and_background": "Recognition accuracy depends on decent lighting; recommend a plain background in-app hint",
+  "ethsl_data_quality": "Public EthSL datasets are small and variable \u2014 expect to record additional samples locally",
+  "finger_spelling": "For MVP, unknown words finger-spell letter-by-letter (slow but works) \u2014 a required fallback, not a bug",
+  "two_handed_signs": "ASL includes two-handed signs; HandLandmarker supports multi-hand \u2014 the pipeline must handle 2 hands, Phase 2/3"
+ },
+ "full_feature_checklist": [
+  "Real-time Sign \u2192 Text via camera + MediaPipe",
+  "Top-3 predictions with confidence",
+  "Sentence accumulation + backspace",
+  "Speech output (Web Speech / flutter_tts)",
+  "Text \u2192 Sign teaching mode with player",
+  "Finger-spelling fallback for unknown words",
+  "Learn/quiz mode",
+  "In-app KNN training (record own signs)",
+  "Offline-trained ONNX classifier",
+  "Dynamic sign support (DTW/sequence)",
+  "ASL alphabet + numbers + common words",
+  "Ethiopian Sign Language alphabet + words",
+  "Bilingual EN/Amharic UI",
+  "React PWA (installable, offline shell)",
+  "Flutter Android app (+ iOS)",
+  "Export/import trained landmark datasets",
+  "Hand skeleton overlay on camera preview"
+ ],
+ "status": "PHASE 1 COMPLETE \u2014 ASL alphabet Sign->Text MVP on web: camera + MediaPipe HandLandmarker + in-app KNN training + live top-3 recognition + sentence buffer + speech. Next: Phase 2 (Text->Sign teaching).",
+ "github": "https://github.com/Kalabduke/SignLang",
+ "live_url": "https://signlang1.netlify.app (user-connected Netlify site)",
+ "data_pipeline": {
+  "status": "operational",
+  "tools_dir": "tools/",
+  "extractor": "tools/src/extract.ts \u2014 headless-Chromium batch extractor (ffmpeg frames + MediaPipe HandLandmarker via harness.html). Node-native MediaPipe was abandoned: software-GL inference ~15s/frame; in-browser CPU (WASM SIMD) is ~0.4s/frame and matches production inference.",
+  "trainer": "tools/src/train.ts \u2014 merges tools/data/samples-*.json, stratified holdout accuracy, writes web/public/model/alphabet.json (KnnClassifier.load() format).",
+  "kaggle_converter": "tools/src/kaggle-subset.ts \u2014 Route A: converts Kaggle asl-fingerspelling parquet landmarks (letter-only subset) into samples. REQUIRES ~/.kaggle/kaggle.json (free Kaggle account -> Settings -> API -> Create New Token). Not yet run.",
+  "sources": {
+   "jack_hartmann_youtube": "WP1blVh1ZQM (See It, Say It, Sign It) \u2014 alphabet segmentation",
+   "learn_how_to_sign_youtube": "DBQINq0SsAw (13-min ASL alphabet tutorial) \u2014 alphabet segmentation",
+   "wlasl": "dxli94/WLASL start_kit/WLASL_v0.3.json \u2014 21 single-letter glosses (a,b,d,e,f,g,h,i,j,k,m,n,o,p,q,r,s,t,u,v,w), direct MP4 links"
+  },
+  "accuracy": "94.4% overall holdout (543/575), k=5; weakest: S 76%, U 79%, X 82%",
+  "next_data_boost": "Run kaggle-subset.ts (letter-only parquet, hundreds of signers) -> retrain; expect >98%. J/Z need dynamic (sequence) models in Phase 3.",
+  "jz_templates": "tools/src/extract-jz.ts \u2014 builds J/Z trajectory templates from alphabet videos: fingertip path per frame (harness __extractPath), motion bursts, top-4 longest per letter, resample 32 + normalize; verified inter-letter separation 0.442."
+ }
 }
