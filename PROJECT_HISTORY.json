@@ -38,5 +38,11 @@
     "commit": "pending",
     "title": "Letter crops: aspect-preserving 4:3 fit (fixes distortion)",
     "detail": "User asked for letter images 'a little bit wider'. Investigation found the v2 crops were distorted: cell-clamped windows (tall & narrow, e.g. 160x312) were force-resized to 512x512, stretching hands ~2x wider than natural (b hand measured 511x511 with aspect 1.00 vs source 0.51). Re-cropped all 26 preserving aspect ratio onto a wider 4:3 canvas (512x384) with 10% breathing room, matching the aspect-video display box used by word videos. Verified all 26 hands at ratio 1.00 (zero distortion), no neighbor bleed, t badge corner pure white."
+  },
+  {
+    "date": "2026-08-07",
+    "commit": "pending",
+    "title": "Letter crops: bigger height AND width via arm-stem trimming",
+    "detail": "User asked to add 'a little bit height and width'. The 5% padding reduction only grew the compact letters (a/m/n/o/p/q/s/x/y) \u2014 the tall letters (b/c/d/f/g/h/i/j/k/l/r/t/u/v/w/z) fill their whole cell, so padding had zero effect on them. Root cause: each hand has a long thin arm/wrist line below it (~40% of the cell) that eats the frame. Added arm-stem trimming: scan the row-width profile from the bottom, cut at the last row with >= 38% of max width plus a small margin, only when the stem is a real sustained arm (>= 12% of hand height). Hands now fill ~55-100% width (was 38-61%) at ~100% height on the 4:3 canvas \u2014 bigger in both dimensions, natural aspect preserved (trim changes aspect by design, verified handshapes via ASCII), no neighbor bleed, t badge still pure white."
   }
 ]
