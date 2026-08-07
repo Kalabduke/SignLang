@@ -29,49 +29,49 @@
   },
   {
     "date": "2026-08-07",
-    "commit": "pending",
+    "commit": "857020b",
     "title": "Letter crops: per-cell safe-zone clamping (no neighbor interference)",
     "detail": "User reported some letter crops had interference from other letters. Root cause: the square crop window was centered on the hand bbox and sized by the tallest dimension, so it extended sideways past the cell boundary into the neighbor hand (B caught C, D/F/G/H caught right-hand neighbors). Rebuilt the pipeline: cells detected at 1024px (clean gaps), scaled to 2048px source, every crop window now clamped to its cell x-range so it physically cannot reach a neighbor. Verified all 26 handshapes via ASCII renders (a=fist, f=OK, r=crossed, t=thumb-between, etc.). T badge remnant (light-gray iStock logo that crept back into the full-color crop) painted white in the final image."
   },
   {
     "date": "2026-08-07",
-    "commit": "pending",
+    "commit": "857020b",
     "title": "Letter crops: aspect-preserving 4:3 fit (fixes distortion)",
     "detail": "User asked for letter images 'a little bit wider'. Investigation found the v2 crops were distorted: cell-clamped windows (tall & narrow, e.g. 160x312) were force-resized to 512x512, stretching hands ~2x wider than natural (b hand measured 511x511 with aspect 1.00 vs source 0.51). Re-cropped all 26 preserving aspect ratio onto a wider 4:3 canvas (512x384) with 10% breathing room, matching the aspect-video display box used by word videos. Verified all 26 hands at ratio 1.00 (zero distortion), no neighbor bleed, t badge corner pure white."
   },
   {
     "date": "2026-08-07",
-    "commit": "pending",
+    "commit": "857020b",
     "title": "Letter crops: bigger height AND width via arm-stem trimming",
     "detail": "User asked to add 'a little bit height and width'. The 5% padding reduction only grew the compact letters (a/m/n/o/p/q/s/x/y) \u2014 the tall letters (b/c/d/f/g/h/i/j/k/l/r/t/u/v/w/z) fill their whole cell, so padding had zero effect on them. Root cause: each hand has a long thin arm/wrist line below it (~40% of the cell) that eats the frame. Added arm-stem trimming: scan the row-width profile from the bottom, cut at the last row with >= 38% of max width plus a small margin, only when the stem is a real sustained arm (>= 12% of hand height). Hands now fill ~55-100% width (was 38-61%) at ~100% height on the 4:3 canvas \u2014 bigger in both dimensions, natural aspect preserved (trim changes aspect by design, verified handshapes via ASCII), no neighbor bleed, t badge still pure white."
   },
   {
     "date": "2026-08-07",
-    "commit": "pending",
+    "commit": "857020b",
     "title": "Letter crops: restore full arm (undo over-zoom)",
     "detail": "User: 'the image is too big i want to see the arms and the hands'. The v4 arm-stem trimming removed the wrist/arm line below each hand, making hands dominate the frame. Re-cropped all 26 with the full arm preserved (no trimming) and 12% padding on the 4:3 canvas. Verified: all 26 at aspect 1.00 (matching source since arms kept), hands fill ~38-67% width / ~100% height, border ink ~0-4% (t wrist band is the hand's own arm), t badge corner still pure white. ASCII renders confirm hand + arm visible for b/d/i/l."
   },
   {
     "date": "2026-08-07",
-    "commit": "pending",
+    "commit": "857020b",
     "title": "Letter crops: fix cut fingers (gap-midpoint detection regions)",
     "detail": "User: 'some fingers are cut make sure its in'. Root cause: the crop window was clamped to each hand's cell, but finger tips extend past the cell edges into the inter-cell gaps (measured: h +41px right, s +32 right, o +31 right, b/d/f/k +16px top). Rebuilt the pipeline: each hand's ink bbox is now detected over the region bounded by GAP MIDPOINTS (halfway between neighbor hand centers) + 6% vertical expansion, so every finger tip is captured while the neighbor's body is never included (verified o/p and s/t boundary gaps are empty). 12% padding, aspect-preserving fit to 4:3. Verified: 0.0% left/right border ink on all 26 (was up to 3.5%), full arm + complete fingers visible in renders, t badge corner still pure white 255.0."
   },
   {
     "date": "2026-08-07",
-    "commit": "pending",
+    "commit": "857020b",
     "title": "Letter crops: R/S/T hand-only (remove baked-in iStock watermark, fix cut fingers)",
     "detail": "User: 'R has issues it has i stock word on it and the fingers are cut... also make S and T just the hands only'. Found the iStock watermark text is baked INTO the source poster below R (y1298-1334), S (y1334-1338) and T (y1298-1366, up to 213px wide) \u2014 not just the corner badge I'd already removed. R's fingers were also touching the frame top. Added a hand-only mode for r/s/t: the crop cuts below the first contiguous thick row band (hand mass) using calibrated widths (hands 32-113px vs arm 11-23px vs watermark 48-213px), then pads 15% and fits to 4:3. Watermark + arm gone, whole hand with fingers fills the frame. Verified via ASCII renders (r=crossed fingers, s=fist, t=thumb-between), bottom-25% ink dropped 40-60% -> 8-14%, other 23 letters unchanged (byte-identical builds)."
   },
   {
     "date": "2026-08-07",
-    "commit": "pending",
+    "commit": "857020b",
     "title": "Letter crops: R/S/T back to normal size (rescale + lower position)",
     "detail": "User: 'they become too large to see get them back to normal size and lower them a bit so that the hand is the only one visible'. The hand-only r/s/t crops rendered ~2x too large (r 78%x90%, s 81%x72%, t 72%x89% fill vs 35-62% for other letters) because without the arm the small hand-only crop scaled up to fill the 4:3 frame. Re-cropped r/s/t to a target of ~45% width fill (min of 0.45*CW/hand_w, 0.80*CH/hand_h) and positioned the hand lower (center-y ~56%) for top headroom. Verified: r/s/t now 45% width fill (231px), center-y 56-57%, ASCII renders show clean hands only (r=crossed fingers, s=fist, t=thumb-between), other 23 letters byte-identical."
   },
   {
     "date": "2026-08-07",
-    "commit": "pending",
+    "commit": "857020b",
     "title": "Letter crops: R/S/T back to normal hand+arm look (per-cell watermark cut)",
     "detail": "User: 'this is whats now just get it back to normal dont worry' \u2014 screenshots showed R/S/T rendering as small hands (~45% width x ~45% height) floating in the white box, vs every other letter showing hand + arm filling 77-96% height. Root cause: the previous hand-only rescale (542e04c) was too small. Fixed by re-cropping r/s/t from the 2048px source with per-cell y-cuts just above the baked-in iStock watermark text band (r cut y1324, s y1292, t y1292 \u2014 above the dark watermark blocks at y1294+/y1328+), keeping the full hand + wrist/arm, dark-bbox + 12% pad, fit to 512x384. Verified: r/s/t now 45%/61%/59% width and 100%/90%/97% height fill \u2014 matching the n/o/p/q family (39-63% w, 77-96% h); no watermark text in any crop; t's iStock badge corner excluded (bottom-right quarter pure white, min 243); no neighbor bleed; other 23 letters byte-identical. Build green, dist matches source."
   }
