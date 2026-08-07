@@ -68,5 +68,11 @@
     "commit": "pending",
     "title": "Letter crops: R/S/T back to normal size (rescale + lower position)",
     "detail": "User: 'they become too large to see get them back to normal size and lower them a bit so that the hand is the only one visible'. The hand-only r/s/t crops rendered ~2x too large (r 78%x90%, s 81%x72%, t 72%x89% fill vs 35-62% for other letters) because without the arm the small hand-only crop scaled up to fill the 4:3 frame. Re-cropped r/s/t to a target of ~45% width fill (min of 0.45*CW/hand_w, 0.80*CH/hand_h) and positioned the hand lower (center-y ~56%) for top headroom. Verified: r/s/t now 45% width fill (231px), center-y 56-57%, ASCII renders show clean hands only (r=crossed fingers, s=fist, t=thumb-between), other 23 letters byte-identical."
+  },
+  {
+    "date": "2026-08-07",
+    "commit": "pending",
+    "title": "Letter crops: R/S/T back to normal hand+arm look (per-cell watermark cut)",
+    "detail": "User: 'this is whats now just get it back to normal dont worry' \u2014 screenshots showed R/S/T rendering as small hands (~45% width x ~45% height) floating in the white box, vs every other letter showing hand + arm filling 77-96% height. Root cause: the previous hand-only rescale (542e04c) was too small. Fixed by re-cropping r/s/t from the 2048px source with per-cell y-cuts just above the baked-in iStock watermark text band (r cut y1324, s y1292, t y1292 \u2014 above the dark watermark blocks at y1294+/y1328+), keeping the full hand + wrist/arm, dark-bbox + 12% pad, fit to 512x384. Verified: r/s/t now 45%/61%/59% width and 100%/90%/97% height fill \u2014 matching the n/o/p/q family (39-63% w, 77-96% h); no watermark text in any crop; t's iStock badge corner excluded (bottom-right quarter pure white, min 243); no neighbor bleed; other 23 letters byte-identical. Build green, dist matches source."
   }
 ]

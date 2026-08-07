@@ -30,7 +30,7 @@ It ships as a **React web app (PWA)** live at **signlang1.netlify.app**. It star
 
 ### Media library
 - Words: real ASL clips from the **WLASL v0.3** dataset (direct MP4s) + aslbricks.org / startasl.com — compressed to h264 480px, ~3MB total
-- Letters: **still images** of the handshape for A–Z — all 26 handshapes cropped from the iStock ASL alphabet vector poster (2048×2048, asset 1306688274), tight-cropped per hand cell, watermark badge removed from the T cell, upscaled to clean 512×512 white-background PNGs (one consistent illustrated style)
+- Letters: **still images** of the handshape for A–Z — all 26 handshapes cropped from the iStock ASL alphabet vector poster (2048×2048, asset 1306688274), tight-cropped per hand cell onto a 512×384 (4:3) white-background canvas. R/S/T use per-cell cuts just above the baked-in iStock watermark text band so they show the full hand + arm like every other letter (watermark and corner badge fully excluded)
 - `web/public/signs/index.json` maps every word/letter to its clip + category
 
 ---
