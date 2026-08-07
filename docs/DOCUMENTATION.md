@@ -1,6 +1,6 @@
 # SignLang — Documentation
 
-**Status:** Planning — architecture and master plan complete, code not scaffolded yet.
+**Status:** Phase 1 complete — ASL alphabet Sign → Text recognition is live on the web app (camera + MediaPipe + in-app KNN training + speech).
 **Stack:** React + TypeScript (web) · Flutter (mobile) · MediaPipe HandLandmarker · on-device ML, 100% free.
 
 ---

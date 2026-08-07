@@ -141,7 +141,7 @@
         "Sentence accumulation + speech output",
         "Deploy to Netlify"
       ],
-      "done": false
+      "done": true
     },
     {
       "phase": 2,
@@ -234,7 +234,7 @@
     "Export/import trained landmark datasets",
     "Hand skeleton overlay on camera preview"
   ],
-  "status": "PHASE 0 COMPLETE \u2014 repo created, web + Flutter scaffolds in place, shared schema defined, Netlify configured. Next: Phase 1.",
+  "status": "PHASE 1 COMPLETE \u2014 ASL alphabet Sign->Text MVP on web: camera + MediaPipe HandLandmarker + in-app KNN training + live top-3 recognition + sentence buffer + speech. Next: Phase 2 (Text->Sign teaching).",
   "github": "https://github.com/Kalabduke/SignLang",
-  "live_url": "TBD (connect repo to Netlify \u2014 netlify.toml already configured)"
+  "live_url": "https://signlang1.netlify.app (user-connected Netlify site)"
 }

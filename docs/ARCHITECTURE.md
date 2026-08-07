@@ -210,3 +210,16 @@ GitHub Actions ──► Flutter build ──► APK artifact / Play Store
 | 4 | Ethiopian Sign Language | EthSL alphabet + words, Amharic UI |
 | 5 | Flutter app | Feature parity, APK built |
 | 6 | PWA offline + optional Supabase + stores | Installable, store-ready |
+
+---
+
+## Phase 1 implementation notes (2026-08-07)
+
+- **MediaPipe runtime:** HandLandmarker `float16` task served from `web/public/models/hand_landmarker.task`; WASM runtime copied to `web/public/wasm/` (same-origin, no CDN dependency).
+- **Recognition loop:** main-thread `requestAnimationFrame` + `detectForVideo` (MediaPipe VIDEO mode requires a new frame timestamp each call — guarded by `video.currentTime` check).
+- **KNN:** in-app `KnnClassifier` (inverse-distance voting, k=5) in `web/src/ml/knn.ts`; samples persisted to `localStorage` (`signlang-samples-v1`) and exportable/importable as JSON.
+- **Normalization:** `normalizeLandmarks` → 63 floats centered on wrist + scaled by hand size (`web/src/vision/normalize.ts`).
+- **Voting rule:** commit a letter only when ≥4 of the last 5 frames agree AND confidence ≥0.45 AND cooldown 900ms elapsed — prevents flicker between similar letters.
+- **Camera:** video-only `getUserMedia` (no mic prompt), front-camera preview mirrored via CSS `scaleX(-1)`; skeleton overlay drawn on a matching mirrored `<canvas>`.
+- **Speech:** Web Speech API wrapper in `web/src/speech/speech.ts`.
+- **Deploy:** user connected the repo to Netlify → live at `signlang1.netlify.app`.
