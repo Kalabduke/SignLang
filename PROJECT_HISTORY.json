@@ -6,25 +6,31 @@
   },
   {
     "date": "2026-08-07",
-    "milestone": "Pivot to teaching-only Text → Sign guide",
+    "milestone": "Pivot to teaching-only Text \u2192 Sign guide",
     "what": [
       "Removed camera recognition, in-app training, KNN model, trajectory matcher, MediaPipe wasm",
       "Downloaded 117 real ASL word videos (WLASL + aslbricks + startasl) and 26 letter clips (Jack Hartmann)",
       "Compressed all clips to h264 480px (~3MB total)",
-      "Built signs/index.json with word→src, letter→src, and 10 teaching categories",
-      "Rewrote App.tsx: translate box, alphabet grid with handshape tips, searchable/categorized dictionary, fingerspell fallback, 0.5×/0.75×/1× learning speed",
-      "Dropped @mediapipe/tasks-vision dependency; JS bundle 369KB → 202KB"
+      "Built signs/index.json with word\u2192src, letter\u2192src, and 10 teaching categories",
+      "Rewrote App.tsx: translate box, alphabet grid with handshape tips, searchable/categorized dictionary, fingerspell fallback, 0.5\u00d7/0.75\u00d7/1\u00d7 learning speed",
+      "Dropped @mediapipe/tasks-vision dependency; JS bundle 369KB \u2192 202KB"
     ]
   },
   {
     "date": "2026-08-07",
-    "milestone": "Letters → handshape images",
+    "milestone": "Letters \u2192 handshape images",
     "what": [
       "Added tools/src/extract-letter-images.ts: MediaPipe best-frame pick per letter clip, square 512px PNG crop",
-      "Generated 26 letter images (a–z.png) from the Jack Hartmann letter clips",
+      "Generated 26 letter images (a\u2013z.png) from the Jack Hartmann letter clips",
       "signs/index.json letters now point to .png images",
       "App renders letters as <img> with timer-based finger-spelling advancement (1.8s / speed)",
       "Removed the 26 letter .mp4 clips (superseded by images)"
     ]
+  },
+  {
+    "date": "2026-08-07",
+    "commit": "pending",
+    "title": "Letter crops: per-cell safe-zone clamping (no neighbor interference)",
+    "detail": "User reported some letter crops had interference from other letters. Root cause: the square crop window was centered on the hand bbox and sized by the tallest dimension, so it extended sideways past the cell boundary into the neighbor hand (B caught C, D/F/G/H caught right-hand neighbors). Rebuilt the pipeline: cells detected at 1024px (clean gaps), scaled to 2048px source, every crop window now clamped to its cell x-range so it physically cannot reach a neighbor. Verified all 26 handshapes via ASCII renders (a=fist, f=OK, r=crossed, t=thumb-between, etc.). T badge remnant (light-gray iStock logo that crept back into the full-color crop) painted white in the final image."
   }
 ]
