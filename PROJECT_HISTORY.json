@@ -62,5 +62,11 @@
     "commit": "pending",
     "title": "Letter crops: R/S/T hand-only (remove baked-in iStock watermark, fix cut fingers)",
     "detail": "User: 'R has issues it has i stock word on it and the fingers are cut... also make S and T just the hands only'. Found the iStock watermark text is baked INTO the source poster below R (y1298-1334), S (y1334-1338) and T (y1298-1366, up to 213px wide) \u2014 not just the corner badge I'd already removed. R's fingers were also touching the frame top. Added a hand-only mode for r/s/t: the crop cuts below the first contiguous thick row band (hand mass) using calibrated widths (hands 32-113px vs arm 11-23px vs watermark 48-213px), then pads 15% and fits to 4:3. Watermark + arm gone, whole hand with fingers fills the frame. Verified via ASCII renders (r=crossed fingers, s=fist, t=thumb-between), bottom-25% ink dropped 40-60% -> 8-14%, other 23 letters unchanged (byte-identical builds)."
+  },
+  {
+    "date": "2026-08-07",
+    "commit": "pending",
+    "title": "Letter crops: R/S/T back to normal size (rescale + lower position)",
+    "detail": "User: 'they become too large to see get them back to normal size and lower them a bit so that the hand is the only one visible'. The hand-only r/s/t crops rendered ~2x too large (r 78%x90%, s 81%x72%, t 72%x89% fill vs 35-62% for other letters) because without the arm the small hand-only crop scaled up to fill the 4:3 frame. Re-cropped r/s/t to a target of ~45% width fill (min of 0.45*CW/hand_w, 0.80*CH/hand_h) and positioned the hand lower (center-y ~56%) for top headroom. Verified: r/s/t now 45% width fill (231px), center-y 56-57%, ASCII renders show clean hands only (r=crossed fingers, s=fist, t=thumb-between), other 23 letters byte-identical."
   }
 ]
