@@ -10,5 +10,16 @@
    "Rewrote App.tsx: translate box, alphabet grid with handshape tips, searchable/categorized dictionary, fingerspell fallback, 0.5\u00d7/0.75\u00d7/1\u00d7 learning speed",
    "Dropped @mediapipe/tasks-vision dependency; JS bundle 369KB \u2192 202KB"
   ]
+ },
+ {
+  "date": "2026-08-07",
+  "milestone": "Letters \u2192 handshape images",
+  "what": [
+   "Added tools/src/extract-letter-images.ts: MediaPipe best-frame pick per letter clip, square 512px PNG crop",
+   "Generated 26 letter images (a\u2013z.png) from the Jack Hartmann letter clips",
+   "signs/index.json letters now point to .png images",
+   "App renders letters as <img> with timer-based finger-spelling advancement (1.8s / speed)",
+   "Removed the 26 letter .mp4 clips (superseded by images)"
+  ]
  }
 ]

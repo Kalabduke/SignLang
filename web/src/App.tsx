@@ -94,12 +94,21 @@ function App() {
     else v.play().catch(() => {})
   }, [cur, seq, paused, speed])
 
+  // Letter items are IMAGES — no onEnded event. Auto-advance finger-spelled
+  // letters on a timer instead (slower at low speed = easier to copy).
+  const current = seq[cur]
+  useEffect(() => {
+    if (!current || current.kind !== 'letter' || seq.length <= 1 || paused) return
+    const t = window.setTimeout(() => {
+      if (cur < seq.length - 1) setCur((c) => c + 1)
+    }, 1800 / speed)
+    return () => window.clearTimeout(t)
+  }, [current, cur, seq.length, paused, speed])
+
   const onEnded = useCallback(() => {
     // Advance through multi-item sequences; single items loop for practice.
     if (seq.length > 1 && cur < seq.length - 1) setCur((c) => c + 1)
   }, [cur, seq.length])
-
-  const current = seq[cur]
 
   // Dictionary filter: category chips + search.
   const catWords = useMemo(() => {
@@ -202,18 +211,28 @@ function App() {
               </div>
             ) : (
               <div className="relative aspect-video bg-black/60">
-                <video
-                  key={`${cur}-${current.src}`}
-                  ref={videoRef}
-                  src={current.src}
-                  autoPlay
-                  muted
-                  loop={seq.length === 1}
-                  onEnded={onEnded}
-                  controls
-                  playsInline
-                  className="absolute inset-0 w-full h-full object-contain"
-                />
+                {current.kind === 'letter' ? (
+                  <img
+                    key={`${cur}-${current.src}`}
+                    src={current.src}
+                    alt={`Sign for the letter ${current.label}`}
+                    draggable={false}
+                    className="absolute inset-0 w-full h-full object-contain"
+                  />
+                ) : (
+                  <video
+                    key={`${cur}-${current.src}`}
+                    ref={videoRef}
+                    src={current.src}
+                    autoPlay
+                    muted
+                    loop={seq.length === 1}
+                    onEnded={onEnded}
+                    controls
+                    playsInline
+                    className="absolute inset-0 w-full h-full object-contain"
+                  />
+                )}
                 {/* Sequence label */}
                 <div className="absolute top-3 left-3 bg-bg/80 backdrop-blur px-3 py-1.5 border border-white/10">
                   <span className="font-display font-extrabold uppercase tracking-[0.12em] text-[11px]">
@@ -243,6 +262,11 @@ function App() {
                   >
                     {paused ? 'Play' : 'Pause'}
                   </button>
+                  {seq.length === 1 && current.kind === 'letter' && (
+                    <span className="self-center text-[9px] font-display font-bold uppercase tracking-[0.18em] text-faint">
+                      Still image
+                    </span>
+                  )}
                   <button
                     onClick={() => setCur(0)}
                     disabled={cur === 0}

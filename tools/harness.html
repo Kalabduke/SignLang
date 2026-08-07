@@ -71,6 +71,46 @@
       return pts
     }
 
+    // Still-frame mode: return the frame with the most confident hand plus its
+    // bounding box (normalized 0..1) so the driver can crop a clean letter image.
+    window.__bestFrame = async (items, minScore) => {
+      if (!lm) {
+        const fileset = await FilesetResolver.forVisionTasks('/wasm')
+        lm = await HandLandmarker.createFromOptions(fileset, {
+          baseOptions: { modelAssetPath: '/models/hand_landmarker.task', delegate: 'CPU' },
+          runningMode: 'IMAGE',
+          numHands: 1,
+        })
+      }
+      let best = null
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i]
+        const blob = await fetch('/frames/' + item.file).then((r) => r.blob())
+        const bmp = await createImageBitmap(blob)
+        const res = lm.detect(bmp)
+        bmp.close?.()
+        const hands = res.landmarks ?? []
+        if (hands.length === 0) continue
+        const scores = res.handedness ?? []
+        let pick = null
+        for (let h = 0; h < hands.length; h++) {
+          const s = scores[h]?.[0]?.score ?? 0
+          if (s < minScore) continue
+          const lms = hands[h]
+          // Hand bounding box in normalized coords
+          let minX = 1, minY = 1, maxX = 0, maxY = 0
+          for (const p of lms) {
+            minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x)
+            minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y)
+          }
+          const bw = maxX - minX, bh = maxY - minY
+          if (!pick || s > pick.score) pick = { score: s, bbox: { x: minX, y: minY, w: bw, h: bh } }
+        }
+        if (pick && (!best || pick.score > best.score)) best = { file: item.file, ...pick }
+      }
+      return best
+    }
+
     window.__extract = async (items, minScore) => {
       if (!lm) {
         const fileset = await FilesetResolver.forVisionTasks('/wasm')

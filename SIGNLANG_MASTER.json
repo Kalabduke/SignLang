@@ -30,9 +30,9 @@
    "status": "REMOVED \u2014 app pivoted to teaching-only (2026-08-07). Camera recognition and its model assets were deleted from the web app."
   },
   "text_to_sign": {
-   "flow": "Type text \u2192 tokenize into words/letters \u2192 look up signs/index.json \u2192 play real ASL video clips (words) or letter clips (alphabet + finger-spelling fallback) \u2192 speed control 0.5\u00d7/0.75\u00d7/1\u00d7 for learning",
+   "flow": "Type text \u2192 tokenize into words/letters \u2192 look up signs/index.json \u2192 play real ASL video clips (words) or show handshape IMAGES (alphabet + finger-spelling fallback) \u2192 speed control 0.5\u00d7/0.75\u00d7/1\u00d7 for learning",
    "use_case": "Teaching mode \u2014 new people learn how to sign by watching",
-   "output_formats": "Shipped: 117 word videos + 26 letter videos (real signers, compressed h264, ~3MB total). Later: animated hand avatar, EthSL videos.",
+   "output_formats": "Shipped: 117 word videos + 26 letter handshape images (square 512px PNGs). Later: animated hand avatar, EthSL videos.",
    "notes": "Dictionary entries keyed by (language, word) with fallback to finger-spelling letter-by-letter when a word has no entry",
    "status": "LIVE (Phase 1 complete) \u2014 the app is now a teaching guide"
   }
@@ -59,11 +59,11 @@
   "text_to_sign": {
    "status": "LIVE",
    "translate_box": "Type a word/phrase \u2192 Show sign \u2192 plays the sign in the display box",
-   "alphabet_grid": "A\u2013Z grid \u2014 tap a letter to watch the handshape clip + read how to form it (26 teaching tips)",
+   "alphabet_grid": "A\u2013Z grid \u2014 tap a letter to view its handshape IMAGE + read how to form it (26 teaching tips)",
    "word_dictionary": "117 common words, searchable + 10 categories (greetings, family, food, actions, colors, numbers, time, places, questions, describing)",
-   "fingerspell_fallback": "Unknown words are spelled letter-by-letter with the letter clips automatically",
+   "fingerspell_fallback": "Unknown words are spelled letter-by-letter with handshape IMAGES, auto-advancing on a timer",
    "sign_player": "Video player with play/pause, replay, prev/next for multi-word phrases, and 0.5\u00d7/0.75\u00d7/1\u00d7 learning speed",
-   "media_source": "Real ASL videos: WLASL v0.3 manifest direct MP4s + aslbricks.org/startasl.com clips for words; Jack Hartmann alphabet video segments for all 26 letters"
+   "media_source": "Real ASL videos: WLASL v0.3 manifest direct MP4s + aslbricks.org/startasl.com clips for words; Jack Hartmann alphabet video frames for all 26 letter images (best-frame MediaPipe pick + square crop)"
   },
   "in_app_training": {
    "status": "REMOVED \u2014 training UI deleted with the recognition pivot"

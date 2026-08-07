@@ -33,7 +33,8 @@ Teaching-only **Text → Sign** guide: type text, watch a real signer's video. R
 | App shell | `web/src/App.tsx` | Translate box, alphabet grid, dictionary, player |
 | Sign index | `web/public/signs/index.json` | word→clip, letter→clip, categories |
 | Word clips | `web/public/signs/words/*.mp4` | 117 real ASL word videos (h264 480px) |
-| Letter clips | `web/public/signs/letters/*.mp4` | 26 alphabet clips, one signer |
+| Letter extractor | `tools/src/extract-letter-images.ts` | picks best hand frame per letter clip → square PNG |
+| Letter images | `web/public/signs/letters/*.png` | 26 handshape stills (512px, one signer) |
 | Downloader | `tools/src/download-signs.py` | WLASL manifest → compressed clips → index |
 
 ## 3. Data flow
