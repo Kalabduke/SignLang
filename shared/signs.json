@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "description": "Shared sign dictionary for SignLang — loaded by both the React web app (web/src/dictionary/) and the Flutter app (mobile/assets/signs.json). Fields documented in docs/ARCHITECTURE.md section 4.",
+  "entries": [
+    {
+      "id": "asl-a",
+      "language": "asl",
+      "word": "a",
+      "type": "letter",
+      "handshape": "Closed fist, thumb on the side",
+      "media": null,
+      "description": "Make a fist with your thumb resting on the side of your fingers, pointing up.",
+      "category": "alphabet"
+    },
+    {
+      "id": "asl-b",
+      "language": "asl",
+      "word": "b",
+      "type": "letter",
+      "handshape": "Flat hand, thumb across palm",
+      "media": null,
+      "description": "Hold your hand flat with fingers together, thumb folded across the palm.",
+      "category": "alphabet"
+    },
+    {
+      "id": "asl-c",
+      "language": "asl",
+      "word": "c",
+      "type": "letter",
+      "handshape": "Curved C shape",
+      "media": null,
+      "description": "Curl your fingers and thumb into a C shape, palm facing sideways.",
+      "category": "alphabet"
+    },
+    {
+      "id": "asl-d",
+      "language": "asl",
+      "word": "d",
+      "type": "letter",
+      "handshape": "Index finger up, others curled",
+      "media": null,
+      "description": "Touch your thumb to your middle, ring and pinky fingertips, index finger pointing up.",
+      "category": "alphabet"
+    },
+    {
+      "id": "asl-e",
+      "language": "asl",
+      "word": "e",
+      "type": "letter",
+      "handshape": "Fingertips down, thumb across",
+      "media": null,
+      "description": "Curl all fingers down, thumb resting across the fingertips.",
+      "category": "alphabet"
+    },
+    {
+      "id": "asl-hello",
+      "language": "asl",
+      "word": "hello",
+      "type": "word",
+      "handshape": "Open palm, sweep from forehead",
+      "media": null,
+      "description": "Place your open hand at your forehead and sweep it outward and down.",
+      "category": "greeting"
+    },
+    {
+      "id": "asl-thank-you",
+      "language": "asl",
+      "word": "thank you",
+      "type": "word",
+      "handshape": "Flat hand from chin, outward",
+      "media": null,
+      "description": "Touch your chin with flat fingertips, then move your hand forward and down.",
+      "category": "greeting"
+    }
+  ]
+}

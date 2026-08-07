@@ -1,0 +1,128 @@
+# SignLang — Documentation
+
+**Status:** Planning — architecture and master plan complete, code not scaffolded yet.
+**Stack:** React + TypeScript (web) · Flutter (mobile) · MediaPipe HandLandmarker · on-device ML, 100% free.
+
+---
+
+## 1. What SignLang is
+
+SignLang is a **two-way sign language translator** that works entirely on your device:
+
+1. **Sign → Text** — point your camera at a hand, the app reads the gesture with MediaPipe hand tracking and translates it into text, then speaks it aloud. Real time, private (video never leaves the device), free forever.
+2. **Text → Sign** — type any word or sentence and SignLang shows you **how to sign it** — playing a recorded sign, looping it slowly, and finger-spelling words it doesn't know. This is the teaching mode: anyone can learn to sign.
+
+It ships as a **React web app (PWA)** and a **Flutter mobile app** (Android/iOS). It starts with **American Sign Language (ASL)** because open datasets are plentiful, then adds **Ethiopian Sign Language (EthSL)** — the locally valuable piece no off-the-shelf tool supports.
+
+---
+
+## 2. Core features
+
+### Sign → Text (recognition)
+- **Live recognition** — camera → 21-point hand skeleton → classified letter/word in real time
+- **Top-3 predictions** with confidence bars, so you can see what the app is "thinking"
+- **Sentence building** — signs accumulate into a sentence with auto-spacing and backspace
+- **Speech output** — hear the sentence read aloud
+- **Skeleton overlay** — the hand-tracking dots are drawn over your camera view (great for learning and debugging)
+
+### Text → Sign (teaching)
+- **Dictionary search** — look up any word (English first, Amharic later)
+- **Sign player** — watch the sign, loop it, slow it down
+- **Finger-spelling fallback** — unknown words are spelled letter by letter automatically
+- **Learn/quiz mode** — the app signs, you guess; or it shows a word and you sign it
+
+### Training
+- **Teach the app your signs** — record a few samples of any sign in-browser; the app learns it instantly (KNN)
+- **Export/import** your trained samples as JSON — share custom signs with friends
+
+---
+
+## 3. How it works (plain English)
+
+**Recognition path:** every camera frame is processed locally by MediaPipe, which finds the hand and returns 21 landmark points (knuckles, fingertips, wrist) in 3D. Those points are normalized — centered on the wrist and scaled to hand size — so recognition works at any distance. A lightweight classifier maps the shape to a letter or word. The app only commits a letter after several matching frames in a row, so it doesn't flicker between similar signs.
+
+**Teaching path:** you type text; the app tokenizes it into words, looks each word up in the shared sign dictionary (`signs.json`), and plays the matching sign. Missing words are finger-spelled letter by letter.
+
+**Why it's free:** all inference runs on your device. No ML server, no API keys, no usage limits, no cold starts — just a static site and a mobile app.
+
+---
+
+## 4. Supported languages (roadmap)
+
+| Language | Phase | Content |
+|---|---|---|
+| **ASL** | 1–3 | 26-letter alphabet, numbers 0–9, common words, dynamic signs |
+| **Ethiopian Sign Language** | 4 | Amharic sign alphabet + everyday words, EN/Amharic bilingual UI |
+
+EthSL is the differentiator: no commercial library ships it. We'll build the custom classifier from public research datasets (Mendeley Amharic sign datasets, community repos, and the 2025 skeleton-based ESL study) plus locally recorded samples.
+
+---
+
+## 5. Project structure
+
+```
+SignLang/
+├── SIGNLANG_MASTER.json   ← master plan (features, phases, checklist)
+├── docs/
+│   ├── ARCHITECTURE.md    ← technical architecture (this is where engineers look)
+│   └── DOCUMENTATION.md   ← this user-facing doc
+├── web/                   ← React + Vite + TS app (deploy: Netlify)
+├── mobile/                ← Flutter app (Android/iOS)
+├── shared/                ← signs.json dictionary + normalization spec
+└── training/              ← Python scripts: dataset prep, model training, export
+```
+
+---
+
+## 6. Running it (once scaffolded)
+
+**Web (dev):**
+```bash
+cd web
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # production build → dist/
+```
+
+**Flutter (dev):**
+```bash
+cd mobile
+flutter pub get
+flutter run        # on a connected device/emulator
+```
+
+**Deploy web:** push to GitHub → Netlify auto-builds the `web/` folder (`npm run build`, publish `dist`).
+
+---
+
+## 7. Privacy & permissions
+
+- **Camera** — used only for live recognition; frames are processed locally and never uploaded.
+- **Microphone** — never used. Speech output uses the device's built-in text-to-speech, not recording.
+- **Notifications** — none required (no accounts in the MVP).
+- Everything is fully local; optional Supabase accounts would be added later and only on user action.
+
+---
+
+## 8. Known limits (honest expectations)
+
+- **Static vs. dynamic signs:** letters and held gestures are recognized well (~85–95%). Motion signs like "thank you" need the dynamic-sign engine (Phase 3) — until then they're taught via the dictionary, not recognized live.
+- **Lighting:** recognition prefers decent lighting and a plain background.
+- **Two-handed signs:** supported by MediaPipe (multi-hand), handled progressively from Phase 2.
+- **Finger-spelling is slow but always works** — it's the guaranteed fallback, not a bug.
+
+---
+
+## 9. Roadmap
+
+1. **Phase 0 — Foundation:** GitHub repo, Netlify site, React + Flutter scaffolds, shared contracts
+2. **Phase 1 — ASL alphabet MVP (web):** live letter/number recognition + sentence + speech
+3. **Phase 2 — Text → Sign teaching (web):** dictionary, sign player, finger-spelling, quiz
+4. **Phase 3 — Words + dynamic signs:** offline-trained model, ONNX, DTW for motion signs
+5. **Phase 4 — Ethiopian Sign Language:** EthSL dataset + classifier, Amharic UI
+6. **Phase 5 — Flutter app:** feature parity on Android/iOS
+7. **Phase 6 — Polish & ship:** offline PWA, optional accounts, app stores
+
+---
+
+*SignLang v0.1 planning docs — created 2026-08-07. Master plan: `SIGNLANG_MASTER.json`.*

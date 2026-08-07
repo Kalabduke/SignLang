@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+/* SignLang design tokens — calm dark editorial, matching the project family */
+@theme {
+  --color-bg: #0e0d0b;
+  --color-bg2: #12110e;
+  --color-bg3: #171510;
+  --color-ink: #f2efe9;
+  --color-muted: #a7a197;
+  --color-faint: #6e6960;
+  --color-accent: #9adbff;
+  --color-accent-ink: #0a0a0a;
+  --font-display: "Archivo", "Inter", sans-serif;
+  --font-body: "Inter", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}

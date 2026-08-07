@@ -1,0 +1,37 @@
+# Node / web
+node_modules/
+dist/
+web/dist/
+web/node_modules/
+*.log
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Flutter / mobile
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins*
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/ios/Pods/
+mobile/ios/.symlinks/
+mobile/pubspec.lock
+
+# Python / training
+training/__pycache__/
+*.pyc
+training/models/*.onnx
+training/models/*.tflite
+training/data/*.csv
+!training/data/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
