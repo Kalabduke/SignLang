@@ -254,7 +254,7 @@
   },
   "letter_images": {
     "source": "iStock vector ASL alphabet poster (media.istockphoto.com/id/1306688274, 2048x2048)",
-    "method": "Hand-cell detection per row (7/6/7/6 layout, labels a-g / h-m / n-t / u-z read via connected-component glyph decoding) -> per-cell SAFE ZONES from gap midpoints -> square crop CLAMPED inside its own cell (zero cross-letter interference) -> aspect-preserving fit onto a 4:3 (512x384) canvas so letters fill the wide aspect-video display box like word videos. v5: FULL ARM KEPT \u2014 no stem trimming; the complete hand + arm/wrist line is preserved with 12% breathing room (hands fill ~38-67% width, ~100% height, natural aspect 1.00). Reverted the v4 over-zoom after user feedback that hands were too big and the arms should be visible.",
+    "method": "Hand-cell detection per row (7/6/7/6 layout, labels a-g / h-m / n-t / u-z read via connected-component glyph decoding) -> per-hand detection region bounded by GAP MIDPOINTS (halfway between neighbor hands, never into a neighbor body) -> ink bbox captures the FULL hand incl. every finger tip that pokes into the inter-cell gap -> 12% padding -> aspect-preserving fit onto 4:3 (512x384) canvas. v6: fixes cut fingers \u2014 earlier cell-clamped windows clipped tips extending past cell edges (h +41px, s +32px, o +31px, b/d/f/k +16px top). Verified: 0.0% left/right border ink on all 26, full arm kept, t badge pure white.",
     "watermark": "iStock badge at bottom-right (overlapped the T cell) removed via light-gray threshold strip inside the badge zone + badge zone painted white in the final T crop",
     "shipped": "26 PNGs in web/public/signs/letters/, ~2.2MB total",
     "replaces": "previous MediaPipe best-frame video stills (commit 78e27f4)"

@@ -50,5 +50,11 @@
     "commit": "pending",
     "title": "Letter crops: restore full arm (undo over-zoom)",
     "detail": "User: 'the image is too big i want to see the arms and the hands'. The v4 arm-stem trimming removed the wrist/arm line below each hand, making hands dominate the frame. Re-cropped all 26 with the full arm preserved (no trimming) and 12% padding on the 4:3 canvas. Verified: all 26 at aspect 1.00 (matching source since arms kept), hands fill ~38-67% width / ~100% height, border ink ~0-4% (t wrist band is the hand's own arm), t badge corner still pure white. ASCII renders confirm hand + arm visible for b/d/i/l."
+  },
+  {
+    "date": "2026-08-07",
+    "commit": "pending",
+    "title": "Letter crops: fix cut fingers (gap-midpoint detection regions)",
+    "detail": "User: 'some fingers are cut make sure its in'. Root cause: the crop window was clamped to each hand's cell, but finger tips extend past the cell edges into the inter-cell gaps (measured: h +41px right, s +32 right, o +31 right, b/d/f/k +16px top). Rebuilt the pipeline: each hand's ink bbox is now detected over the region bounded by GAP MIDPOINTS (halfway between neighbor hand centers) + 6% vertical expansion, so every finger tip is captured while the neighbor's body is never included (verified o/p and s/t boundary gaps are empty). 12% padding, aspect-preserving fit to 4:3. Verified: 0.0% left/right border ink on all 26 (was up to 3.5%), full arm + complete fingers visible in renders, t badge corner still pure white 255.0."
   }
 ]
